@@ -1273,7 +1273,38 @@ public final class AutoTest {
             net.minecraft.item.ItemStack hoe = new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_HOE);
             net.minecraftforge.event.entity.player.UseHoeEvent he = new net.minecraftforge.event.entity.player.UseHoeEvent(me, hoe, ow, g);
             MinecraftForge.EVENT_BUS.post(he);
-            check(ow.getBlockState(g).getBlock() == Blocks.FARMLAND, "мотыга по скверной траве: " + ow.getBlockState(g).getBlock().getRegistryName());
+            check(ow.getBlockState(g).getBlock() == ModBlocks.DEFILED_FARMLAND, "мотыга по скверной траве: " + ow.getBlockState(g).getBlock().getRegistryName());
+            // осквернённая пашня: без воды не сохнет, пшеница садится и растёт, вытоптанная — снова скверная земля
+            for (int i = 0; i < 40; i++) ModBlocks.DEFILED_FARMLAND.updateTick(ow, g, ow.getBlockState(g), ow.rand);
+            check(ow.getBlockState(g).getBlock() == ModBlocks.DEFILED_FARMLAND
+                    && ow.getBlockState(g).getValue(net.minecraft.block.BlockFarmland.MOISTURE) == 7, "без воды пашня влажная и не сохнет");
+            check(Blocks.WHEAT.canPlaceBlockAt(ow, g.up()), "пшеница садится на осквернённую пашню");
+            ow.setBlockState(g.up(), Blocks.WHEAT.getDefaultState(), 3);
+            ow.setBlockState(g.up().north(), Blocks.GLOWSTONE.getDefaultState(), 3);   // свет для роста и ночью
+            int age0 = ow.getBlockState(g.up()).getValue(net.minecraft.block.BlockCrops.AGE);
+            for (int i = 0; i < 400 && ow.getBlockState(g.up()).getBlock() == Blocks.WHEAT; i++) Blocks.WHEAT.updateTick(ow, g.up(), ow.getBlockState(g.up()), ow.rand);
+            check(ow.getBlockState(g.up()).getBlock() == Blocks.WHEAT && ow.getBlockState(g.up()).getValue(net.minecraft.block.BlockCrops.AGE) > age0,
+                    "пшеница растёт и держится: стадия " + ow.getBlockState(g.up()).getValue(net.minecraft.block.BlockCrops.AGE));
+            ow.setBlockToAir(g.up());
+            ow.setBlockToAir(g.up().north());
+            ModBlocks.DEFILED_FARMLAND.onFallenUpon(ow, g, me, 3F);
+            check(ow.getBlockState(g).getBlock() == dirt, "вытоптанная пашня — снова скверная земля: " + ow.getBlockState(g).getBlock().getRegistryName());
+            // колючки мерзошипа: игрока не ранят, зомби — да
+            net.minecraft.block.Block spine = net.minecraft.block.Block.getBlockFromName("defiledlands:vilespine");
+            if (spine != null) {
+                me.setHealth(me.getMaxHealth());
+                me.hurtResistantTime = 0;
+                float hp = me.getHealth();
+                spine.onEntityCollision(ow, g.up(3), spine.getDefaultState(), me);
+                check(me.getHealth() >= hp, "колючки не ранят игрока: " + hp + " → " + me.getHealth());
+                net.minecraft.entity.monster.EntityZombie zz = new net.minecraft.entity.monster.EntityZombie(ow);
+                zz.setPosition(g.getX() + 0.5, g.getY() + 3, g.getZ() + 0.5);
+                ow.spawnEntity(zz);
+                float zh = zz.getHealth();
+                spine.onEntityCollision(ow, g.up(3), spine.getDefaultState(), zz);
+                check(zz.getHealth() < zh, "а зомби колются: " + zh + " → " + zz.getHealth());
+                zz.setDead();
+            }
             BlockPos d = g.east(2);
             ow.setBlockState(d, dirt.getDefaultState(), 3);
             ow.setBlockToAir(d.up());

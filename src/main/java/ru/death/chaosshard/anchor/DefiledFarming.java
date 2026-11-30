@@ -36,7 +36,7 @@ public class DefiledFarming {
         }
         w.playSound(event.getEntityPlayer(), pos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
         if (!w.isRemote) {
-            w.setBlockState(pos, Blocks.FARMLAND.getDefaultState(), 11);
+            w.setBlockState(pos, ru.death.chaosshard.init.ModBlocks.DEFILED_FARMLAND.getDefaultState(), 11);
         }
         event.setResult(Event.Result.ALLOW);
     }

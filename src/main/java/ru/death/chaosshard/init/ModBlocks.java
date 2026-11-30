@@ -25,6 +25,8 @@ public final class ModBlocks {
     public static Block CHAOS_CRUST;
 
     public static Block BREACH_ALTAR;
+    /** Осквернённая пашня: мотыга по скверной земле, воды не нужно. */
+    public static Block DEFILED_FARMLAND;
     public static Block RITUAL_SPIRE;
     /** Знак мела — без своего предмета (рисуется Мелом Хаоса). */
     public static Block CHALK;
@@ -87,6 +89,7 @@ public final class ModBlocks {
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.anchor.TileAnchor.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "chaos_anchor"));
         BREACH_ALTAR = add(new ru.death.chaosshard.breach.BlockBreachAltar(), "breach_altar");
+        DEFILED_FARMLAND = add(new ru.death.chaosshard.anchor.BlockDefiledFarmland(), "defiled_farmland");
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.breach.TileBreachAltar.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "breach_altar"));
         RITUAL_SPIRE = add(new ru.death.chaosshard.breach.BlockRitualSpire(), "ritual_spire");
