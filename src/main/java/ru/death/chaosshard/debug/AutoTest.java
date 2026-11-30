@@ -3422,32 +3422,149 @@ public final class AutoTest {
             ow.setBlockToAir(genPos.east());
         });
         sleep(10);
-        step("логово тянет ток с генератора на своей земле, батарея помнит запас", () -> {
+        step("Ядро тянет ток с генератора на своей земле, запас живёт в сети", () -> {
             BlockPos lp = anchorPos.add(-4, 0, 3);
             ow.setBlockState(lp.down(), Blocks.STONE.getDefaultState(), 3);
             ow.setBlockState(lp, ModBlocks.LAIR.getDefaultState(), 3);
             ru.death.chaosshard.lair.TileLair tl = (ru.death.chaosshard.lair.TileLair) ow.getTileEntity(lp);
             TileAnchor a = (TileAnchor) ow.getTileEntity(anchorPos);
-            if (tl == null || a == null) { check(false, "нет логова или Якоря"); return; }
+            if (tl == null || a == null) { check(false, "нет Ядра или Якоря"); return; }
             tl.setOwner(me);
+            tl.register();
+            ru.death.chaosshard.core.CoreNet.Net net = ru.death.chaosshard.core.CoreNet.of(ow, me.getUniqueID());
+            net.energy = 0;
             check(me.getUniqueID().equals(a.getOwner()), "Якорь мой");
             tl.drawFromLand();
-            check(tl.generators() >= 1 && tl.energy() > 0, "генераторов на земле " + tl.generators() + ", в батарее " + tl.energy() + " FE");
+            check(tl.generators() >= 1 && net.energy > 0, "генераторов на земле " + tl.generators() + ", в сети " + net.energy + " FE");
             int got = tl.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(5000, false);
-            check(got == 5000, "батарея принимает с кабеля: " + got);
-            int e = tl.energy();
-            net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops = net.minecraft.util.NonNullList.create();
+            check(got == 5000, "Ядро принимает с кабеля в сеть: " + got);
+            long e = net.energy;
             ModBlocks.LAIR.harvestBlock(ow, me, lp, ow.getBlockState(lp), tl, net.minecraft.item.ItemStack.EMPTY);
-            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new AxisAlignedBB(lp).grow(2))) {
-                if (ei.getItem().getItem() == net.minecraft.item.Item.getItemFromBlock(ModBlocks.LAIR)) {
-                    drops.add(ei.getItem());
-                    ei.setDead();
-                }
-            }
-            check(!drops.isEmpty() && ru.death.chaosshard.lair.BlockLair.energyOf(drops.get(0)) == e,
-                    "снятое Сердце хранит запас: " + (drops.isEmpty() ? -1 : ru.death.chaosshard.lair.BlockLair.energyOf(drops.get(0))) + " из " + e);
+            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new AxisAlignedBB(lp).grow(2))) ei.setDead();
             ow.setBlockToAir(lp);
+            check(net.energy == e && !net.awake(), "Ядро снято: запас сети цел (" + net.energy + " из " + e + "), сеть спит");
             ow.setBlockToAir(genPos);
+        });
+        section("Сеть Живого Ядра");
+        step("Корень, Отросток, Кокон: общий запас, на своей земле без предела, за ней по уровню Ядра", () -> {
+            ru.death.chaosshard.core.CoreNet.Net net = ru.death.chaosshard.core.CoreNet.of(ow, me.getUniqueID());
+            BlockPos cp = anchorPos.add(-4, 0, 3);
+            ow.setBlockState(cp.down(), Blocks.STONE.getDefaultState(), 3);
+            ow.setBlockState(cp, ModBlocks.LAIR.getDefaultState(), 3);
+            ru.death.chaosshard.lair.TileLair core = (ru.death.chaosshard.lair.TileLair) ow.getTileEntity(cp);
+            if (core == null) { check(false, "нет Ядра"); return; }
+            core.setOwner(me);
+            core.register();
+            check(net.awake() && net.capacity() == ru.death.chaosshard.lair.TileLair.CAPACITY[0], "Ядро проснулось, ёмкость " + net.capacity());
+            net.energy = 0;
+            BlockPos rp = cp.add(2, 0, 0), sp = cp.add(4, 0, 0), kp = cp.add(6, 0, 0);
+            ow.setBlockState(rp, ModBlocks.CORE_ROOT.getDefaultState(), 3);
+            ow.setBlockState(sp, ModBlocks.CORE_SPROUT.getDefaultState(), 3);
+            ow.setBlockState(kp, ModBlocks.CORE_COCOON.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileNetNode root = (ru.death.chaosshard.core.TileNetNode) ow.getTileEntity(rp);
+            ru.death.chaosshard.core.TileNetSprout sprout = (ru.death.chaosshard.core.TileNetSprout) ow.getTileEntity(sp);
+            ru.death.chaosshard.core.TileNetCocoon cocoon = (ru.death.chaosshard.core.TileNetCocoon) ow.getTileEntity(kp);
+            root.setOwner(me.getUniqueID());
+            sprout.setOwner(me.getUniqueID());
+            cocoon.setOwner(me.getUniqueID());
+            long cap = net.capacity();
+            check(cap == ru.death.chaosshard.lair.TileLair.CAPACITY[0] + ChaosConfig.core.cocoonCapacity && net.roots.size() >= 1 && net.sprouts.size() >= 1,
+                    "Кокон добавил ёмкость: " + cap + ", корней " + net.roots.size() + ", отростков " + net.sprouts.size());
+            int in = root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(300000, false);
+            check(in == 300000 && net.energy == 300000, "Корень принял с кабеля в сеть: " + in);
+            check(sprout.onLand() && sprout.rate(net) == ChaosConfig.core.sproutRate, "Отросток на своей земле: предел " + sprout.rate(net));
+            int out = sprout.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
+            check(out == 50000 && net.energy == 250000, "Отросток отдал из сети: " + out);
+            // отросток далеко от земли Якоря — по уровню Ядра
+            BlockPos far = ow.getSpawnPoint().add(900, 0, 900);
+            far = ow.getTopSolidOrLiquidBlock(far);
+            ow.setBlockState(far, ModBlocks.CORE_SPROUT.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileNetSprout fs = (ru.death.chaosshard.core.TileNetSprout) ow.getTileEntity(far);
+            fs.setOwner(me.getUniqueID());
+            int fo = fs.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
+            check(!fs.onLand() && fo == ru.death.chaosshard.lair.TileLair.OUTPUT[0], "за своей землёй Отросток отдаёт по уровню Ядра: " + fo);
+            ow.setBlockToAir(far);
+            // Кокон уносит свою долю и возвращает её
+            long before = net.energy;
+            ModBlocks.CORE_COCOON.removedByPlayer(ow.getBlockState(kp), ow, kp, me, true);
+            net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops = net.minecraft.util.NonNullList.create();
+            ModBlocks.CORE_COCOON.getDrops(drops, ow, kp, ModBlocks.CORE_COCOON.getDefaultState(), 0);
+            long carried = drops.isEmpty() ? 0 : ru.death.chaosshard.core.BlockNetNode.energyOf(drops.get(0));
+            check(carried > 0 && net.energy == before - carried && net.cocoons.isEmpty(), "снятый Кокон унёс " + carried + " FE, в сети " + net.energy);
+            ow.setBlockState(kp, ModBlocks.CORE_COCOON.getDefaultState(), 3);
+            ModBlocks.CORE_COCOON.onBlockPlacedBy(ow, kp, ow.getBlockState(kp), me, drops.get(0));
+            check(net.energy == before && net.cocoons.size() == 1, "поставленный Кокон вернул заряд: " + net.energy + " из " + before);
+            // Ядро снято — сеть спит: Корень не принимает
+            ow.setBlockToAir(cp);
+            check(!net.awake() && root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(1000, false) == 0,
+                    "без Ядра Корень спит");
+            ow.setBlockToAir(rp);
+            ow.setBlockToAir(sp);
+            ow.setBlockToAir(kp);
+            check(net.roots.isEmpty() && net.sprouts.isEmpty() && net.cocoons.isEmpty(), "снятые узлы ушли из сети");
+        });
+        step("Жуки-переносчики: канал, фильтр, между мирами за энергию", () -> {
+            ru.death.chaosshard.core.CoreNet.Net net = ru.death.chaosshard.core.CoreNet.of(ow, me.getUniqueID());
+            BlockPos a = anchorPos.add(-8, 0, -6), b = a.add(4, 0, 0), c = a.add(8, 0, 0);
+            for (BlockPos q : new BlockPos[]{a, b, c}) {
+                ow.setBlockState(q.down(), Blocks.STONE.getDefaultState(), 3);
+                ow.setBlockState(q, Blocks.CHEST.getDefaultState(), 3);
+                ow.setBlockState(q.up(), ModBlocks.CARRIER_BEETLE.getDefaultState().withProperty(ru.death.chaosshard.core.BlockCarrierBeetle.FACING, EnumFacing.UP), 3);
+            }
+            ru.death.chaosshard.core.TileCarrierBeetle sa = (ru.death.chaosshard.core.TileCarrierBeetle) ow.getTileEntity(a.up());
+            ru.death.chaosshard.core.TileCarrierBeetle rb = (ru.death.chaosshard.core.TileCarrierBeetle) ow.getTileEntity(b.up());
+            ru.death.chaosshard.core.TileCarrierBeetle rc = (ru.death.chaosshard.core.TileCarrierBeetle) ow.getTileEntity(c.up());
+            sa.setOwner(me.getUniqueID());
+            rb.setOwner(me.getUniqueID());
+            rc.setOwner(me.getUniqueID());
+            sa.configure(false, "Руда");
+            rb.configure(true, "Руда");
+            rc.configure(true, "Другое");
+            net.minecraft.tileentity.TileEntityChest ca = (net.minecraft.tileentity.TileEntityChest) ow.getTileEntity(a);
+            net.minecraft.tileentity.TileEntityChest cb = (net.minecraft.tileentity.TileEntityChest) ow.getTileEntity(b);
+            net.minecraft.tileentity.TileEntityChest cc = (net.minecraft.tileentity.TileEntityChest) ow.getTileEntity(c);
+            ca.setInventorySlotContents(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT, 10));
+            ca.setInventorySlotContents(1, new net.minecraft.item.ItemStack(Blocks.DIRT, 10));
+            rb.filter.setStackInSlot(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT));
+            int moved = sa.carry();
+            int iron = 0, dirt = 0;
+            for (int i = 0; i < cb.getSizeInventory(); i++) {
+                if (cb.getStackInSlot(i).getItem() == net.minecraft.init.Items.IRON_INGOT) iron += cb.getStackInSlot(i).getCount();
+                if (cb.getStackInSlot(i).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.DIRT)) dirt += cb.getStackInSlot(i).getCount();
+            }
+            check(moved == 10 && iron == 10 && dirt == 0, "в канале «Руда» перенесено " + moved + ": железо " + iron + ", земля " + dirt + " (фильтр принимающего)");
+            check(cc.isEmpty(), "жук другого канала ничего не получил");
+            // между мирами: без энергии не несёт, с энергией — несёт и платит
+            net.minecraft.world.WorldServer nether = server.getWorld(-1);
+            BlockPos n = new BlockPos(8, 70, 8);
+            nether.getChunk(n);
+            nether.setBlockState(n.down(), Blocks.STONE.getDefaultState(), 3);
+            nether.setBlockState(n, Blocks.CHEST.getDefaultState(), 3);
+            nether.setBlockState(n.up(), ModBlocks.CARRIER_BEETLE.getDefaultState().withProperty(ru.death.chaosshard.core.BlockCarrierBeetle.FACING, EnumFacing.UP), 3);
+            ru.death.chaosshard.core.TileCarrierBeetle rn = (ru.death.chaosshard.core.TileCarrierBeetle) nether.getTileEntity(n.up());
+            rn.setOwner(me.getUniqueID());
+            rn.configure(true, "Ад");
+            sa.configure(false, "Ад");
+            ow.setBlockState(anchorPos.add(-4, 0, 3), ModBlocks.LAIR.getDefaultState(), 3);
+            ru.death.chaosshard.lair.TileLair core = (ru.death.chaosshard.lair.TileLair) ow.getTileEntity(anchorPos.add(-4, 0, 3));
+            core.setOwner(me);
+            core.register();
+            net.energy = 0;
+            check(sa.carry() == 0, "без энергии в другой мир не несёт");
+            net.energy = 100000;
+            int far = sa.carry();
+            long spent = 100000 - net.energy;
+            check(far == 10 && spent == 10L * ChaosConfig.core.beetleDimCost, "в Незер перенесено " + far + ", энергии ушло " + spent);
+            ow.setBlockToAir(anchorPos.add(-4, 0, 3));
+            for (BlockPos q : new BlockPos[]{a, b, c}) {
+                ow.setBlockToAir(q.up());
+                ((net.minecraft.tileentity.TileEntityChest) ow.getTileEntity(q)).clear();
+                ow.setBlockToAir(q);
+            }
+            nether.setBlockToAir(n.up());
+            ((net.minecraft.tileentity.TileEntityChest) nether.getTileEntity(n)).clear();
+            nether.setBlockToAir(n);
+            check(net.beetles.isEmpty(), "снятые жуки ушли из сети: каналов " + net.beetles.size());
         });
         step("гул машин: провода не машины, замер не падает", () -> {
             check(ru.death.chaosshard.tech.MachineHum.carrier("universal_cable") && ru.death.chaosshard.tech.MachineHum.carrier("energycube")

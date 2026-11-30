@@ -133,7 +133,7 @@ public class GuiLair extends GuiContainer {
     }
 
     /** Коротко: 1234567 → «1,23M», 45000 → «45k». */
-    private static String num(int v) {
+    private static String num(long v) {
         if (v >= 1000000) {
             return String.format(Locale.ROOT, "%.2fM", v / 1000000.0);
         }
@@ -145,7 +145,7 @@ public class GuiLair extends GuiContainer {
 
     /** Батарея: сегментная шкала, запас и откуда приходит энергия. */
     private void drawBattery(int mx, int my) {
-        int e = view.getInteger("energy"), cap = Math.max(1, view.getInteger("capacity"));
+        long e = view.getLong("energy"), cap = Math.max(1, view.getLong("capacity"));
         section(tr("chaosshard.lair.hud.battery"), num(e) + " / " + num(cap) + " FE", TXT, BAT_Y - 12);
         int x0 = 12, segs = 38, sw = 4, gap = 1, y = BAT_Y;
         drawRect(x0 - 1, y - 1, x0 + segs * (sw + gap), y + 10, 0x60140C24);
@@ -170,17 +170,20 @@ public class GuiLair extends GuiContainer {
                 drawRect(sx, y, sx + sw, y + 1, 0x60FFFFFF);
             }
         }
-        int in = view.getInteger("inflow");
-        String left = tr("chaosshard.lair.hud.inflow", in > 0 ? "+" + num(in) : "0");
-        fontRenderer.drawString(left, 14, y + 13, in > 0 ? OK : MUTED);
-        String right = tr("chaosshard.lair.hud.sources", view.getInteger("forges"), view.getInteger("generators"));
+        int in = view.getInteger("netIn"), out = view.getInteger("netOut");
+        String left = tr("chaosshard.lair.hud.flow", num(in), num(out));
+        fontRenderer.drawString(left, 14, y + 13, in > 0 || out > 0 ? OK : MUTED);
+        String right = tr("chaosshard.lair.hud.nodes", view.getInteger("roots"), view.getInteger("sprouts"), view.getInteger("cocoons"));
         fontRenderer.drawString(right, W - 14 - fontRenderer.getStringWidth(right), y + 13, LABEL);
         if (ChaosUi.in(mx, my, x0, y - 1, segs * (sw + gap), 24)) {
             hover = new ArrayList<>();
             hover.add(tr("chaosshard.lair.hud.battery") + ": " + e + " / " + cap + " FE");
-            for (String l : fontRenderer.listFormattedStringToWidth(tr("chaosshard.lair.hud.battery.desc"), 200)) {
+            for (String l : fontRenderer.listFormattedStringToWidth(tr("chaosshard.lair.hud.battery.desc"), 220)) {
                 hover.add("\u00A77" + l);
             }
+            hover.add("\u00A77" + tr("chaosshard.lair.hud.inflow", view.getInteger("inflow") > 0 ? "+" + num(view.getInteger("inflow")) : "0")
+                    + " · " + tr("chaosshard.lair.hud.sources", view.getInteger("forges"), view.getInteger("generators")));
+            hover.add("\u00A77" + tr("chaosshard.lair.hud.cores", view.getInteger("cores"), num(view.getInteger("outside"))));
         }
     }
 

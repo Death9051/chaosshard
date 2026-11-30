@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "facing=up": {
+   "model": "chaosshard:carrier_beetle"
+  },
+  "facing=down": {
+   "model": "chaosshard:carrier_beetle",
+   "x": 180
+  },
+  "facing=north": {
+   "model": "chaosshard:carrier_beetle",
+   "x": 90
+  },
+  "facing=south": {
+   "model": "chaosshard:carrier_beetle",
+   "x": 90,
+   "y": 180
+  },
+  "facing=west": {
+   "model": "chaosshard:carrier_beetle",
+   "x": 90,
+   "y": 270
+  },
+  "facing=east": {
+   "model": "chaosshard:carrier_beetle",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

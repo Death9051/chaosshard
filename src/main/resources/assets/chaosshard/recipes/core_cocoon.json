@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "SES",
+  "EBE",
+  "SES"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  },
+  "E": {
+   "item": "chaosshard:chaos_essence"
+  },
+  "B": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "item": "chaosshard:core_cocoon",
+  "count": 1
+ }
+}

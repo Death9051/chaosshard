@@ -1,0 +1,7 @@
+{
+ "parent": "block/cube_column",
+ "textures": {
+  "end": "chaosshard:blocks/core_sprout_top",
+  "side": "chaosshard:blocks/core_sprout_side"
+ }
+}
