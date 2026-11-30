@@ -154,6 +154,30 @@ public final class ChaosConfig {
 
         @Config.Comment("Целебный бутон: сколько здоровья за раз на ступенях 1, 2, 3 (2 = одно сердце)")
         public double[] budHeal = {0.5, 1.0, 1.5};
+
+        @Config.Comment("Искрорун: полный заряд, FE. Набрав его, отдаёт в сеть разом")
+        @Config.RangeInt(min = 100, max = 100000000)
+        public int sheepCharge = 300000;
+
+        @Config.Comment("Искрорун: заряд за сщипанный скверный дёрн, FE")
+        @Config.RangeInt(min = 0, max = 10000000)
+        public int sheepGrass = 30000;
+
+        @Config.Comment("Искрорун: заряд за съеденное растение скверной флоры, FE")
+        @Config.RangeInt(min = 0, max = 10000000)
+        public int sheepFlora = 60000;
+
+        @Config.Comment("Искрорун: сколько тиков ждёт между щипками (Желудок рядом делит на свой множитель)")
+        @Config.RangeInt(min = 5, max = 24000)
+        public int sheepGrazeTicks = 100;
+
+        @Config.Comment("Искрорун: урон разряда чужим тварям в 4 блоках (0 — не бьёт)")
+        @Config.RangeDouble(min = 0, max = 100)
+        public double sheepBlastDamage = 6;
+
+        @Config.Comment("Искрорун: сколько Эссенции Хаоса нужно, чтобы переделать овцу")
+        @Config.RangeInt(min = 1, max = 64)
+        public int sheepConvertCost = 2;
     }
 
     @Config.Comment("Торговец у Якоря: монеты Ancient Warfare, скупка добычи Lycanites")

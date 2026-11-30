@@ -30,6 +30,8 @@ public class ClientProxy extends CommonProxy {
                 ru.death.chaosshard.spell.client.RenderChaosSpear::new);
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(ru.death.chaosshard.merchant.EntityMerchant.class,
                 ru.death.chaosshard.merchant.client.RenderMerchant::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(ru.death.chaosshard.core.EntitySparkSheep.class,
+                ru.death.chaosshard.core.client.RenderSparkSheep::new);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 ru.death.chaosshard.ritual.TilePullBeetle.class, new ru.death.chaosshard.ritual.client.BeetleRenderer());
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(ru.death.chaosshard.servant.EntityChaosBeast.Hare.class,

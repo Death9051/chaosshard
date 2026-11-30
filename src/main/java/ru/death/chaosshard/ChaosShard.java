@@ -101,6 +101,9 @@ public class ChaosShard {
                 ru.death.chaosshard.spell.EntityChaosSpear.class, "chaosshard.chaos_spear", eid++, this, 96, 1, true);
         net.minecraftforge.fml.common.registry.EntityRegistry.registerModEntity(new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "merchant"),
                 ru.death.chaosshard.merchant.EntityMerchant.class, "chaosshard.merchant", eid++, this, 80, 3, true, 0x1c1a20, 0xb08a3a);
+        net.minecraftforge.fml.common.registry.EntityRegistry.registerModEntity(new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "spark_sheep"),
+                ru.death.chaosshard.core.EntitySparkSheep.class, "chaosshard.spark_sheep", eid++, this, 80, 3, true, 0x2a1a36, 0xc06af5);
+        MinecraftForge.EVENT_BUS.register(new ru.death.chaosshard.core.SparkSheepEvents());
         MinecraftForge.EVENT_BUS.register(new ru.death.chaosshard.cutscene.CutsceneManager());
         MinecraftForge.EVENT_BUS.register(new ru.death.chaosshard.servant.Resync());
         MinecraftForge.EVENT_BUS.register(STRUCTURES);

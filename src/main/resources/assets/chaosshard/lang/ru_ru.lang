@@ -2424,6 +2424,8 @@ chaosshard.challenge.siege.taken=Враг взял Якорь и крепнет:
 
 # Торговец
 entity.chaosshard.merchant.name=Торговец
+entity.chaosshard.spark_sheep.name=Искрорун
+chaosshard.spark_sheep.status=Искрорун: заряд %s из %s FE. Набрав полный, отдаст его в сеть Ядра разом.
 item.chaosshard.merchant_bell.name=Колокольчик торговца
 chaosshard.merchant_bell.lore=Тусклый звон слышен дальше, чем кажется.
 chaosshard.merchant_bell.hint=ПКМ по своему Якорю, и торговец придёт к нему. Звонить можно раз в игровой день.

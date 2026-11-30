@@ -3718,6 +3718,78 @@ public final class AutoTest {
             for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
                     new net.minecraft.util.math.AxisAlignedBB(o).grow(10))) ei.setDead();
         });
+        step("Искрорун: овца щиплет скверну, копит заряд и разом отдаёт его в сеть, жижа ускоряет", () -> {
+            net.minecraft.block.Block grassB = net.minecraft.block.Block.getBlockFromName("defiledlands:grass_defiled");
+            if (grassB == null) {
+                check(true, "нет Defiled Lands: Искрорун не проверяется");
+                return;
+            }
+            BlockPos o = new BlockPos(base.getX() - 230, 140, base.getZ() + 160);
+            for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) for (int dy = -1; dy <= 4; dy++) {
+                if (!ow.isAirBlock(o.add(dx, dy, dz))) ow.setBlockToAir(o.add(dx, dy, dz));
+            }
+            for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) ow.setBlockState(o.add(dx, -1, dz), grassB.getDefaultState(), 2);
+            BlockPos cp = o.add(0, 0, -6);
+            ow.setBlockState(cp, ModBlocks.LAIR.getDefaultState(), 3);
+            ru.death.chaosshard.lair.TileLair core = (ru.death.chaosshard.lair.TileLair) ow.getTileEntity(cp);
+            core.setOwner(me);
+            core.register();
+            ru.death.chaosshard.core.CoreNet.Net cn = ru.death.chaosshard.core.CoreNet.of(ow, me.getUniqueID());
+            net.minecraft.entity.passive.EntitySheep sheep = new net.minecraft.entity.passive.EntitySheep(ow);
+            sheep.setPosition(o.getX() + 0.5, o.getY(), o.getZ() + 0.5);
+            ow.spawnEntity(sheep);
+            ru.death.chaosshard.core.EntitySparkSheep ss = ru.death.chaosshard.core.EntitySparkSheep.convert(sheep, me);
+            check(sheep.isDead && ss.isEntityAlive() && me.getUniqueID().equals(ss.getOwnerId()), "овца стала Искроруном, хозяин я");
+            BlockPos t = ss.target();
+            int got = t == null ? 0 : ss.graze(t);
+            net.minecraft.block.Block dirtB = net.minecraft.block.Block.getBlockFromName("defiledlands:dirt_defiled");
+            check(got == ChaosConfig.core.sheepGrass && ss.charge() == got && ow.getBlockState(o.down()).getBlock() == dirtB,
+                    "сщипал скверный дёрн: заряд " + ss.charge() + ", под ногами " + ow.getBlockState(o.down()).getBlock().getRegistryName());
+            net.minecraft.block.Block spine = net.minecraft.block.Block.getBlockFromName("defiledlands:scuronotte");
+            if (spine != null) {
+                ow.setBlockState(o.down(), grassB.getDefaultState(), 2);
+                ow.setBlockState(o, spine.getDefaultState(), 2);
+                int before = ss.charge();
+                t = ss.target();
+                ss.graze(t);
+                check(ss.charge() - before == ChaosConfig.core.sheepFlora && ow.isAirBlock(o), "съел скверную флору: +" + (ss.charge() - before));
+            }
+            // разряд: весь заряд в сеть, чужой твари рядом достаётся
+            net.minecraft.entity.monster.EntityZombie foe = new net.minecraft.entity.monster.EntityZombie(ow);
+            foe.setPosition(o.getX() + 2.5, o.getY(), o.getZ() + 0.5);
+            ow.spawnEntity(foe);
+            net.minecraft.entity.passive.EntityWolf wolf = new net.minecraft.entity.passive.EntityWolf(ow);
+            wolf.setPosition(o.getX() - 2.5, o.getY(), o.getZ() + 0.5);
+            wolf.setTamedBy(me);
+            ow.spawnEntity(wolf);
+            float foeHp = foe.getHealth(), wolfHp = wolf.getHealth();
+            cn.energy = 0;
+            ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
+            boolean blast = ss.discharge();
+            check(blast && cn.energy == ru.death.chaosshard.core.EntitySparkSheep.max() && ss.charge() == 0,
+                    "разряд отдал в сеть " + cn.energy + " FE, в руне осталось " + ss.charge());
+            check(foe.getHealth() < foeHp && wolf.getHealth() == wolfHp, "разряд ударил зомби (" + foe.getHealth() + "), волка не тронул");
+            // без Ядра разряда нет
+            ow.setBlockToAir(cp);
+            ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
+            check(!ss.discharge() && ss.charge() == ru.death.chaosshard.core.EntitySparkSheep.max(), "сеть спит: Искрорун держит заряд");
+            // Желудок рядом: щиплет чаще
+            int slow = ss.grazeDelay();
+            BlockPos sp = o.add(3, 0, 3);
+            ow.setBlockState(sp, ModBlocks.STOMACH.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileStomach st = (ru.death.chaosshard.core.TileStomach) ow.getTileEntity(sp);
+            st.insert(new net.minecraft.item.ItemStack(net.minecraft.init.Items.BONE, 4));
+            st.digest();
+            st.update();
+            int fast = ss.grazeDelay();
+            check(fast < slow, "с жижей Искрорун щиплет чаще: раз в " + fast + " тиков вместо " + slow);
+            ss.setDead();
+            foe.setDead();
+            wolf.setDead();
+            ow.setBlockToAir(sp);
+            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
+                    new net.minecraft.util.math.AxisAlignedBB(o).grow(10))) ei.setDead();
+        });
         step("гул машин: провода не машины, замер не падает", () -> {
             check(ru.death.chaosshard.tech.MachineHum.carrier("universal_cable") && ru.death.chaosshard.tech.MachineHum.carrier("energycube")
                     && !ru.death.chaosshard.tech.MachineHum.carrier("machine_pulverizer"), "провода и хранилища отсеяны");
