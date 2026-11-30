@@ -10,7 +10,7 @@ import net.minecraftforge.items.SlotItemHandler;
 /** Окно жука: 9 ячеек-образцов фильтра (предмет не тратится) и сумка игрока. */
 public class ContainerCarrierBeetle extends Container {
 
-    public static final int FX = 8, FY = 62, PX = 8, PY = 96;
+    public static final int FX = 8, FY = 74, PX = 8, PY = 108;
     public final TileCarrierBeetle tile;
 
     public ContainerCarrierBeetle(EntityPlayer player, TileCarrierBeetle tile) {

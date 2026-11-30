@@ -17,7 +17,7 @@ import java.util.List;
 /** Окно Жука-переносчика: режим («отдаёт» / «принимает»), имя канала, фильтр-образцы, сумка. */
 public class GuiCarrierBeetle extends GuiContainer {
 
-    private static final int W = 176, H = 180, CUT = 6;
+    private static final int W = 176, H = 192, CUT = 6;
     private static final int BG = 0xF0120D1A, HEAD = 0xF01A1326, LINE = 0xFF6E4FA0, LINE_LOW = 0x606E4FA0;
     private static final int MODE_Y = 22, CH_Y = 44;
 
