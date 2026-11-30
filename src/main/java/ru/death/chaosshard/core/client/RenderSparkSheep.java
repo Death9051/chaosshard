@@ -41,7 +41,7 @@ public class RenderSparkSheep extends RenderLiving<EntitySparkSheep> {
                 f = 0.85F + 0.15F * (float) Math.sin(ageInTicks * 0.8F);
             }
             bindTexture(FUR);
-            GlStateManager.color(0.45F + 0.55F * f, 0.35F + 0.55F * f, 0.55F + 0.45F * f);
+            GlStateManager.color(0.28F + 0.57F * f, 0.20F + 0.35F * f, 0.36F + 0.64F * f);
             int light = e.getBrightnessForRender();
             int sky = light / 65536, block = light % 65536;
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, Math.max(block, 240 * f), sky);
