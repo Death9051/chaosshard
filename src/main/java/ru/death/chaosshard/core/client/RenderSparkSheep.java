@@ -1,7 +1,5 @@
 package ru.death.chaosshard.core.client;
 
-import net.minecraft.client.model.ModelSheep1;
-import net.minecraft.client.model.ModelSheep2;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderLiving;
@@ -11,17 +9,18 @@ import net.minecraft.util.ResourceLocation;
 import ru.death.chaosshard.Tags;
 import ru.death.chaosshard.core.EntitySparkSheep;
 
-/** Искрорун: тёмная овца, руно светится тем ярче, чем больше в нём заряда; полный заряд мерцает. */
+/**
+ * Искрорун-тихоходка. С каждой стадией крупнее. По бокам переливается энергия: волна цвета бежит
+ * от головы к хвосту (фиолетовый → розовый → бирюзовый), яркость растёт с зарядом, полный заряд мерцает.
+ */
 public class RenderSparkSheep extends RenderLiving<EntitySparkSheep> {
 
     private static final ResourceLocation SKIN = new ResourceLocation(Tags.MOD_ID, "textures/entity/spark_sheep.png");
-    private static final ResourceLocation FUR = new ResourceLocation(Tags.MOD_ID, "textures/entity/spark_sheep_fur.png");
-    private static final ResourceLocation GROWTH = new ResourceLocation(Tags.MOD_ID, "textures/entity/spark_sheep_growth.png");
+    private static final float[][] HUES = {{0.66F, 0.32F, 1.0F}, {1.0F, 0.42F, 0.85F}, {0.35F, 0.95F, 1.0F}};
 
     public RenderSparkSheep(RenderManager rm) {
-        super(rm, new ModelSheep2(), 0.7F);
-        addLayer(new Wool());
-        addLayer(new Growths());
+        super(rm, new ModelTardigrade(), 0.5F);
+        addLayer(new Shimmer());
     }
 
     @Override
@@ -29,64 +28,53 @@ public class RenderSparkSheep extends RenderLiving<EntitySparkSheep> {
         return SKIN;
     }
 
-    private class Wool implements LayerRenderer<EntitySparkSheep> {
-        private final ModelSheep1 model = new ModelSheep1();
-
-        @Override
-        public void doRenderLayer(EntitySparkSheep e, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks,
-                                  float netHeadYaw, float headPitch, float scale) {
-            if (e.getSheared() || e.isInvisible()) {
-                return;
-            }
-            float f = e.fraction();
-            if (f >= 1F) {
-                f = 0.85F + 0.15F * (float) Math.sin(ageInTicks * 0.8F);
-            }
-            bindTexture(FUR);
-            GlStateManager.color(0.28F + 0.57F * f, 0.20F + 0.35F * f, 0.36F + 0.64F * f);
-            int light = e.getBrightnessForRender();
-            int sky = light / 65536, block = light % 65536;
-            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, Math.max(block, 240 * f), sky);
-            model.setModelAttributes(getMainModel());
-            model.setLivingAnimations(e, limbSwing, limbSwingAmount, partialTicks);
-            model.render(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, block, sky);
-            GlStateManager.color(1F, 1F, 1F);
-        }
-
-        @Override
-        public boolean shouldCombineTextures() {
-            return true;
-        }
+    @Override
+    protected void preRenderCallback(EntitySparkSheep e, float partialTicks) {
+        float s = e.scale() * (e.isChild() ? 0.5F : 1F);
+        GlStateManager.scale(s, s, s);
+        shadowSize = 0.5F * s;
     }
 
-    /** Наросты: по стадии обрастания. Кость обычным светом, гнойники светятся вместе с зарядом. */
-    private class Growths implements LayerRenderer<EntitySparkSheep> {
-        private final ModelSheepGrowths model = new ModelSheepGrowths();
+    private static float[] hue(float t) {
+        t = t - (float) Math.floor(t);
+        float x = t * 3F;
+        int a = (int) x % 3, b = (a + 1) % 3;
+        float k = x - (int) x;
+        float[] p = HUES[a], q = HUES[b];
+        return new float[]{p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k};
+    }
 
+    private class Shimmer implements LayerRenderer<EntitySparkSheep> {
         @Override
         public void doRenderLayer(EntitySparkSheep e, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks,
                                   float netHeadYaw, float headPitch, float scale) {
-            int st = e.stage();
-            if (st <= 0 || e.isInvisible() || e.isChild()) {
+            if (e.isInvisible()) {
                 return;
             }
-            net.minecraft.client.model.ModelRenderer h = ((net.minecraft.client.model.ModelQuadruped) getMainModel()).head;
-            bindTexture(GROWTH);
-            for (int i = 1; i <= st; i++) {
-                model.head[i].rotationPointY = h.rotationPointY;
-                model.head[i].rotateAngleX = h.rotateAngleX;
-                model.head[i].rotateAngleY = h.rotateAngleY;
-                model.body[i].render(scale);
-                model.head[i].render(scale);
+            ModelTardigrade m = (ModelTardigrade) getMainModel();
+            float f = e.fraction();
+            float power = 0.25F + 0.75F * f;
+            if (f >= 1F) {
+                power = 0.8F + 0.2F * (float) Math.sin(ageInTicks * 0.9F);
             }
-            float f = Math.max(0.35F, e.fraction());
+            int st = Math.max(0, Math.min(3, e.stage()));
             int light = e.getBrightnessForRender();
             int sky = light / 65536, block = light % 65536;
-            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, Math.max(block, 240 * f), sky);
-            for (int i = 2; i <= st; i++) {
-                model.glow[i].render(scale);
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, Math.max(block, 120 + 120 * power), sky);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            GlStateManager.depthMask(false);
+            for (int i = 0; i < 4; i++) {
+                float[] c = hue(ageInTicks * 0.012F - i * 0.12F + e.getEntityId() * 0.37F);
+                // поверх волны цвета бежит волна яркости
+                float wave = 0.6F + 0.4F * (float) Math.sin(ageInTicks * 0.18F - i * 1.1F);
+                GlStateManager.color(c[0], c[1], c[2], power * wave);
+                m.glow[st][i].render(scale);
             }
+            GlStateManager.depthMask(true);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            GlStateManager.disableBlend();
+            GlStateManager.color(1F, 1F, 1F, 1F);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, block, sky);
         }
 

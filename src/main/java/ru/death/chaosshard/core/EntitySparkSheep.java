@@ -50,6 +50,7 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     public EntitySparkSheep(World world) {
         super(world);
         setFleeceColor(EnumDyeColor.PURPLE);
+        applySize();
     }
 
     @Override
@@ -96,10 +97,48 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
         return st >= 3 || st >= t.length ? 0 : Math.max(0, t[st] - blasts);
     }
 
+    /** Размер на стадиях 0..3: с каждой стадией крупнее. */
+    public static final float[] SCALE = {0.75F, 1.0F, 1.3F, 1.6F};
+
+    public float scale() {
+        return SCALE[Math.max(0, Math.min(3, stage()))];
+    }
+
+    private void applySize() {
+        // EntityAgeable запоминает взрослый размер в setSize, а применяет его setScale (ягнёнок вдвое меньше)
+        setSize(0.85F * scale(), 0.75F * scale());
+        setScale(isChild() ? 0.5F : 1F);
+    }
+
+    @Override
+    public void notifyDataManagerChange(DataParameter<?> key) {
+        super.notifyDataManagerChange(key);
+        if (STAGE.equals(key)) {
+            applySize();
+        }
+    }
+
+    @Override
+    protected void setScaleForAge(boolean child) {
+        applySize();
+    }
+
+    @Override
+    public boolean isShearable(net.minecraft.item.ItemStack item, net.minecraft.world.IBlockAccess world, BlockPos pos) {
+        return false;
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.util.ResourceLocation getLootTable() {
+        return null;
+    }
+
     /** Поставить стадию: здоровье и прочее по ней. */
     public void setStage(int st) {
         st = Math.max(0, Math.min(3, st));
         dataManager.set(STAGE, st);
+        applySize();
         double hp = at(ChaosConfig.core.sheepStageHealth, st);
         getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(hp);
     }

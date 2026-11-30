@@ -1,5 +1,6 @@
-"""Искрорун: шкура (развёртка под ModelSheep2) и руно (под ModelSheep1), 64x32.
-Шкура тёмная, с фиолетовыми глазами; руно в завитках, по нему бегут светлые прожилки (их яркость меняет отрисовка).
+"""Искрорун-тихоходка: одна текстура 64x64 под ModelTardigrade.
+Кожа сизо-фиолетовая в мелких складках и бугорках; голова с глазками и тёмным хоботком;
+коготки тёмные; область (40..64, 0..14) почти белая: это светящиеся полосы, их цвет задаёт отрисовка.
 
 python3 iskrorun.py <папка textures/entity>
 """
@@ -15,66 +16,40 @@ def hx(s):
 
 
 rnd = random.Random(7)
-SKIN = [hx(c) for c in ('1a1220', '231829', '2d1f34')]
-img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+SKIN = [hx(c) for c in ('3c2e44', '4a3a52', '56445f', '62506c')]
+img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
 p = img.load()
-
-
-def box(u, v, w, h, d, pal):
-    # развёртка коробки: верх/низ (d×w), бока (d×h, w×h, d×h, w×h)
-    for y in range(v, v + d + h):
-        for x in range(u, u + 2 * d + 2 * w):
-            if y < v + d and not (u + d <= x < u + d + 2 * w):
-                continue
-            p[x, y] = rnd.choice(pal) + (255,)
-
-
-box(0, 0, 6, 6, 8, SKIN)          # голова
-box(28, 8, 8, 16, 6, SKIN)        # тело
-box(0, 16, 4, 12, 4, SKIN)        # ноги
-# морда: глаза и нос на передней грани головы (u+d=8, v+d=8, 6×6)
-for (x, y) in ((8, 10), (13, 10)):
-    p[x, y] = hx('c06af5') + (255,)
-    p[x, y + 1] = hx('8a3fc0') + (255,)
-for (x, y) in ((10, 13), (11, 13)):
-    p[x, y] = hx('0d0810') + (255,)
+for y in range(64):
+    for x in range(40):
+        lv = rnd.choice((1, 1, 2, 2, 2, 3, 0))
+        if y % 3 == 0:
+            lv = max(0, lv - 1)          # поперечные складки
+        p[x, y] = SKIN[lv] + (255,)
+        if rnd.random() < 0.05:
+            p[x, y] = hx('7a6888') + (255,)   # бугорки
+# лапы
+for y in range(16, 40):
+    for x in range(40, 52):
+        p[x, y] = SKIN[rnd.choice((1, 2, 2, 3))] + (255,)
+# коготки
+for y in range(16, 18):
+    for x in range(52, 60):
+        p[x, y] = hx('1a1220') + (255,)
+# глазки на морде (передняя грань головы: 4..10 x 4..9)
+for (x, y) in ((5, 5), (8, 5)):
+    p[x, y] = hx('120a16') + (255,)
+    p[x + 1, y] = hx('c06af5') + (255,)
+# хоботок: тёмное кольцо рта на торце (22..25 x 2..5)
+for y in range(0, 5):
+    for x in range(20, 30):
+        p[x, y] = SKIN[0] + (255,)
+for (x, y) in ((22, 2), (23, 2), (24, 2), (22, 3), (24, 3), (22, 4), (23, 4), (24, 4)):
+    p[x, y] = hx('241a2c') + (255,)
+p[23, 3] = hx('0a0508') + (255,)
+# светящиеся полосы
+for y in range(0, 14):
+    for x in range(40, 64):
+        v = rnd.randint(215, 255)
+        p[x, y] = (v, v, v, 255)
 img.save(f'{OUT}/spark_sheep.png')
-
-# руно: светлое (его красит и подсвечивает отрисовка), завитки темнее, прожилки ярче
-FUR = [hx(c) for c in ('b9a6c8', 'c9b6d8', 'd8c8e6')]
-img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
-p = img.load()
-
-
-def fur(u, v, w, h, d):
-    for y in range(v, v + d + h):
-        for x in range(u, u + 2 * d + 2 * w):
-            if y < v + d and not (u + d <= x < u + d + 2 * w):
-                continue
-            c = rnd.choice(FUR)
-            if (x * 3 + y * 5) % 7 == 0:
-                c = hx('8a7898')            # завиток
-            if (x + y * 2) % 11 == 0 or (x * 2 - y) % 13 == 0:
-                c = hx('ffffff')            # прожилка
-            p[x, y] = c + (255,)
-
-
-fur(0, 0, 6, 6, 6)
-fur(28, 8, 8, 16, 6)
-fur(0, 16, 4, 6, 4)
-img.save(f'{OUT}/spark_sheep_fur.png')
-print('ok')
-
-# наросты: 32x32, слева сверху кость/хитин, слева снизу светящиеся гнойники
-BONE = [hx(c) for c in ('b8a898', 'cbbca9', 'ddd0bf', '9c8a7a')]
-GLOW = [hx(c) for c in ('e6a0ff', 'f2c8ff', 'c06af5')]
-img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
-p = img.load()
-for y in range(16):
-    for x in range(32):
-        p[x, y] = rnd.choice(BONE) + (255,)
-for y in range(16, 32):
-    for x in range(32):
-        p[x, y] = rnd.choice(GLOW) + (255,)
-img.save(f'{OUT}/spark_sheep_growth.png')
 print('ok')

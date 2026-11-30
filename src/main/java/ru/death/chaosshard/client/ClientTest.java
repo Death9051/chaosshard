@@ -793,6 +793,20 @@ public class ClientTest {
                 step++;
                 return;
             case 81:
+                // Искруны-тихоходки вблизи, сбоку: четыре стадии
+                onServer((s2, w2, p2) -> {
+                    BlockPos c = netAt.add(0, 0, -24);
+                    p2.connection.setPlayerLocation(c.getX() + 7.5, c.getY() + 1.2, c.getZ() + 14.5, 135F, 15F);
+                });
+                wait = 40;
+                step++;
+                return;
+            case 82:
+                shot = "54_iskrorun";
+                wait = 5;
+                step++;
+                return;
+            case 83:
                 finish();
                 step++;
                 return;
