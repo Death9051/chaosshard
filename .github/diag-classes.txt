@@ -1,7 +1,10 @@
-journeymap/client/api/display/Waypoint.class
-journeymap/client/api/IClientAPI.class
-journeymap/client/api/IClientPlugin.class
-journeymap/client/api/display/Displayable.class
-journeymap/client/api/display/WaypointBase.class
-journeymap/client/api/event/ClientEvent.class
-journeymap/client/api/event/ClientEvent$Type.class
+assets/defiledlands/textures/blocks/stone_bricks_defiled.png
+assets/defiledlands/textures/blocks/stone_bricks_defiled_cracked.png
+assets/defiledlands/textures/blocks/stone_bricks_defiled_mossy.png
+assets/defiledlands/textures/blocks/ravaging_bricks.png
+assets/defiledlands/textures/blocks/dirt_defiled.png
+assets/defiledlands/textures/blocks/grass_defiled_top.png
+assets/defiledlands/textures/blocks/stone_defiled.png
+assets/defiledlands/textures/blocks/vilespine_part.png
+assets/defiledlands/textures/blocks/glass_obscure.png.mcmeta
+lykrast/defiledlands/common/block/BlockVilespine.class
