@@ -64,3 +64,17 @@ fur(28, 8, 8, 16, 6)
 fur(0, 16, 4, 6, 4)
 img.save(f'{OUT}/spark_sheep_fur.png')
 print('ok')
+
+# наросты: 32x32, слева сверху кость/хитин, слева снизу светящиеся гнойники
+BONE = [hx(c) for c in ('3a2c33', '4e3c44', '62505a', '7a6670')]
+GLOW = [hx(c) for c in ('e6a0ff', 'f2c8ff', 'c06af5')]
+img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+p = img.load()
+for y in range(16):
+    for x in range(32):
+        p[x, y] = rnd.choice(BONE) + (255,)
+for y in range(16, 32):
+    for x in range(32):
+        p[x, y] = rnd.choice(GLOW) + (255,)
+img.save(f'{OUT}/spark_sheep_growth.png')
+print('ok')

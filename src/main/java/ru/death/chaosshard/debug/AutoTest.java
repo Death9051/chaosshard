@@ -3773,14 +3773,41 @@ public final class AutoTest {
             cn.energy = 0;
             ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
             boolean blast = ss.discharge();
-            cn.cocoons.remove("test@sheep");
             check(blast && cn.energy == ru.death.chaosshard.core.EntitySparkSheep.max() && ss.charge() == 0,
                     "разряд отдал в сеть " + cn.energy + " FE, в руне осталось " + ss.charge());
             check(foe.getHealth() < foeHp && wolf.getHealth() == wolfHp, "разряд ударил зомби (" + foe.getHealth() + "), волка не тронул");
+            // обрастание: после стольких полных разрядов растёт стадия, а с ней заряд и здоровье
+            int[] need = ChaosConfig.core.sheepStageBlasts;
+            check(ss.stage() == 0 && ss.blasts() == 1 && ss.toNext() == need[0] - 1, "один полный разряд засчитан, до обрастания " + ss.toNext());
+            float hp0 = ss.getMaxHealth();
+            for (int i = 1; i < need[0]; i++) {
+                cn.energy = 0;
+                ss.setCharge(ss.cap());
+                ss.discharge();
+            }
+            check(ss.stage() == 1 && ss.cap() == (int) Math.round(ru.death.chaosshard.core.EntitySparkSheep.max() * ChaosConfig.core.sheepStageCharge[1])
+                    && ss.getMaxHealth() > hp0, "оброс до 1-й стадии: заряд " + ss.cap() + ", здоровье " + ss.getMaxHealth());
+            for (int g = 0; g < 200 && ss.stage() < 3; g++) {
+                cn.energy = 0;
+                ss.setCharge(ss.cap());
+                ss.discharge();
+            }
+            check(ss.stage() == 3 && ss.blasts() == need[2] && ss.toNext() == 0
+                            && ss.cap() == (int) Math.round(ru.death.chaosshard.core.EntitySparkSheep.max() * ChaosConfig.core.sheepStageCharge[3]),
+                    "к " + ss.blasts() + " разрядам дорос до 3-й стадии: заряд " + ss.cap());
+            net.minecraft.nbt.NBTTagCompound sheepTag = new net.minecraft.nbt.NBTTagCompound();
+            ss.writeEntityToNBT(sheepTag);
+            ru.death.chaosshard.core.EntitySparkSheep copy = new ru.death.chaosshard.core.EntitySparkSheep(ow);
+            copy.readEntityFromNBT(sheepTag);
+            check(copy.stage() == 3 && copy.blasts() == ss.blasts() && copy.getMaxHealth() == ss.getMaxHealth(), "стадия сохраняется в мире");
+            net.minecraft.entity.passive.EntitySheep lamb = ss.createChild(ss);
+            check(lamb instanceof ru.death.chaosshard.core.EntitySparkSheep && ((ru.death.chaosshard.core.EntitySparkSheep) lamb).stage() == 0
+                    && me.getUniqueID().equals(((ru.death.chaosshard.core.EntitySparkSheep) lamb).getOwnerId()), "ягнёнок мой и чистый");
+            cn.cocoons.remove("test@sheep");
             // без Ядра разряда нет
             ow.setBlockToAir(cp);
-            ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
-            check(!ss.discharge() && ss.charge() == ru.death.chaosshard.core.EntitySparkSheep.max(), "сеть спит: Искрорун держит заряд");
+            ss.setCharge(ss.cap());
+            check(!ss.discharge() && ss.charge() == ss.cap(), "сеть спит: Искрорун держит заряд");
             // Желудок рядом: щиплет чаще
             int slow = ss.grazeDelay();
             BlockPos sp = o.add(3, 0, 3);

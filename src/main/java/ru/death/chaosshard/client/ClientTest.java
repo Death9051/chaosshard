@@ -772,12 +772,14 @@ public class ClientTest {
                         w2.setBlockState(c.add(2 + i, 0, 7), ru.death.chaosshard.init.ModBlocks.HEAL_BUD.getDefaultState()
                                 .withProperty(ru.death.chaosshard.core.BlockHealBud.AGE, i), 3);
                     }
-                    // два Искроруна: пустой и с полным зарядом (руно светится)
-                    for (int i = 0; i < 2; i++) {
+                    // четыре Искроруна по стадиям обрастания 0..3, заряд растёт слева направо
+                    for (int i = 0; i < 4; i++) {
                         ru.death.chaosshard.core.EntitySparkSheep sh = new ru.death.chaosshard.core.EntitySparkSheep(w2);
-                        sh.setPositionAndRotation(c.getX() - 1.5 + i * 3, c.getY(), c.getZ() + 10.5, 200F + i * 60F, 0F);
+                        sh.setPositionAndRotation(c.getX() - 4.5 + i * 3, c.getY(), c.getZ() + 10.5, 225F, 0F);
+                        sh.setRotationYawHead(225F);
                         sh.setNoAI(true);
-                        sh.setCharge(i == 0 ? 0 : ru.death.chaosshard.core.EntitySparkSheep.max() - 1);
+                        sh.setStage(i);
+                        sh.setCharge(sh.cap() * i / 4);
                         w2.spawnEntity(sh);
                     }
                     p2.connection.setPlayerLocation(c.getX() + 0.5, c.getY() + 3, c.getZ() + 17.5, 180F, 10F);

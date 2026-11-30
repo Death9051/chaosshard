@@ -2322,7 +2322,12 @@ chaosshard.challenge.siege.taken=The enemy took the Anchor and grows stronger: s
 # Merchant
 entity.chaosshard.merchant.name=Merchant
 entity.chaosshard.spark_sheep.name=Sparkfleece
-chaosshard.spark_sheep.status=Sparkfleece: charge %s of %s FE. When full it releases it into the Core network at once.
+chaosshard.spark_sheep.status=Sparkfleece, %s: charge %s of %s FE. Discharges until the next overgrowth: %s.
+chaosshard.spark_sheep.status_max=Sparkfleece, %s: charge %s of %s FE.
+chaosshard.spark_sheep.stage.0=clean
+chaosshard.spark_sheep.stage.1=growths breaking through
+chaosshard.spark_sheep.stage.2=overgrown
+chaosshard.spark_sheep.stage.3=armoured in growths
 item.chaosshard.merchant_bell.name=Merchant's Bell
 chaosshard.merchant_bell.lore=Its dull chime carries farther than it seems.
 chaosshard.merchant_bell.hint=Right-click your Anchor and the merchant comes to it. You can ring it once per game day.

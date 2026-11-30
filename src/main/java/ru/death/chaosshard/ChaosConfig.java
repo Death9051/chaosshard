@@ -178,6 +178,21 @@ public final class ChaosConfig {
         @Config.Comment("Искрорун: сколько Эссенции Хаоса нужно, чтобы переделать овцу")
         @Config.RangeInt(min = 1, max = 64)
         public int sheepConvertCost = 2;
+
+        @Config.Comment("Искрорун: сколько полных разрядов нужно, чтобы обрасти до стадии 1, 2, 3")
+        public int[] sheepStageBlasts = {3, 10, 25};
+
+        @Config.Comment("Искрорун: полный заряд на стадиях 0..3, во сколько раз больше базового")
+        public double[] sheepStageCharge = {1.0, 1.5, 2.0, 3.0};
+
+        @Config.Comment("Искрорун: во сколько раз чаще щиплет на стадиях 0..3")
+        public double[] sheepStageGraze = {1.0, 1.0, 1.25, 1.5};
+
+        @Config.Comment("Искрорун: здоровье на стадиях 0..3")
+        public double[] sheepStageHealth = {16, 20, 24, 32};
+
+        @Config.Comment("Искрорун: во сколько раз сильнее разряд бьёт чужих на стадиях 0..3 (радиус 4 + стадия)")
+        public double[] sheepStageDamage = {1.0, 1.0, 1.25, 1.5};
     }
 
     @Config.Comment("Торговец у Якоря: монеты Ancient Warfare, скупка добычи Lycanites")

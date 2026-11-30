@@ -38,11 +38,14 @@ import java.util.UUID;
 public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
 
     private static final DataParameter<Integer> CHARGE = EntityDataManager.createKey(EntitySparkSheep.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> STAGE = EntityDataManager.createKey(EntitySparkSheep.class, DataSerializers.VARINT);
     private static final DataParameter<Optional<UUID>> OWNER = EntityDataManager.createKey(EntitySparkSheep.class, DataSerializers.OPTIONAL_UNIQUE_ID);
 
     private int grazeTimer = 40;
     private int eatTicks;
     private BlockPos eating;
+    /** Сколько полных разрядов отдал: от них он обрастает. */
+    private int blasts;
 
     public EntitySparkSheep(World world) {
         super(world);
@@ -53,6 +56,7 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     protected void entityInit() {
         super.entityInit();
         dataManager.register(CHARGE, 0);
+        dataManager.register(STAGE, 0);
         dataManager.register(OWNER, Optional.absent());
     }
 
@@ -62,8 +66,57 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
         getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(16.0D);
     }
 
+    /** Полный заряд чистого (необросшего) Искроруна. */
     public static int max() {
         return ChaosConfig.core.sheepCharge;
+    }
+
+    /** Стадия обрастания: 0 — чистый, 1 — пробиваются наросты, 2 — обросший, 3 — в панцире наростов. */
+    public int stage() {
+        return dataManager.get(STAGE);
+    }
+
+    public int blasts() {
+        return blasts;
+    }
+
+    private static double at(double[] a, int i) {
+        return a.length == 0 ? 1 : a[Math.max(0, Math.min(a.length - 1, i))];
+    }
+
+    /** Полный заряд на нынешней стадии. */
+    public int cap() {
+        return (int) Math.round(max() * at(ChaosConfig.core.sheepStageCharge, stage()));
+    }
+
+    /** Сколько разрядов нужно до следующей стадии (0 — дальше расти некуда). */
+    public int toNext() {
+        int[] t = ChaosConfig.core.sheepStageBlasts;
+        int st = stage();
+        return st >= 3 || st >= t.length ? 0 : Math.max(0, t[st] - blasts);
+    }
+
+    /** Поставить стадию: здоровье и прочее по ней. */
+    public void setStage(int st) {
+        st = Math.max(0, Math.min(3, st));
+        dataManager.set(STAGE, st);
+        double hp = at(ChaosConfig.core.sheepStageHealth, st);
+        getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(hp);
+    }
+
+    /** Разряд засчитан: обрасти, если набралось. */
+    void grow() {
+        blasts++;
+        int[] t = ChaosConfig.core.sheepStageBlasts;
+        int st = stage();
+        if (st < 3 && st < t.length && blasts >= t[st]) {
+            setStage(st + 1);
+            heal(getMaxHealth());
+            if (world instanceof WorldServer) {
+                ((WorldServer) world).spawnParticle(EnumParticleTypes.SPELL_WITCH, posX, posY + 0.8, posZ, 50, 0.6, 0.6, 0.6, 0.1);
+            }
+            world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.NEUTRAL, 0.5F, 0.6F);
+        }
     }
 
     public int charge() {
@@ -71,12 +124,12 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     }
 
     public void setCharge(int c) {
-        dataManager.set(CHARGE, Math.max(0, Math.min(max(), c)));
+        dataManager.set(CHARGE, Math.max(0, Math.min(cap(), c)));
     }
 
     /** Насколько полон заряд, 0..1 (для отрисовки). */
     public float fraction() {
-        return max() <= 0 ? 0 : charge() / (float) max();
+        return cap() <= 0 ? 0 : charge() / (float) cap();
     }
 
     @Nullable
@@ -143,7 +196,8 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
 
     /** Через сколько тиков щипать снова: Желудок рядом сокращает ожидание (и тратит жижу). */
     public int grazeDelay() {
-        return (int) Math.max(5, ChaosConfig.core.sheepGrazeTicks / Stomachs.boost(world, getPosition()));
+        return (int) Math.max(5, ChaosConfig.core.sheepGrazeTicks / at(ChaosConfig.core.sheepStageGraze, stage())
+                / Stomachs.boost(world, getPosition()));
     }
 
     /** Разряд: весь заряд разом в сеть хозяина. false — сеть спит, полна или хозяина нет. */
@@ -159,6 +213,9 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
         }
         setCharge((int) (charge() - got));
         CoreNet.get(world).markDirty();
+        if (charge() == 0) {
+            grow();
+        }
         if (world instanceof WorldServer) {
             WorldServer ws = (WorldServer) world;
             ws.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, posX, posY + 0.7, posZ, 1, 0, 0, 0, 0.0);
@@ -166,9 +223,9 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
         }
         world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.NEUTRAL, 0.7F, 1.5F);
         world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.NEUTRAL, 0.3F, 1.8F);
-        float dmg = (float) ChaosConfig.core.sheepBlastDamage;
+        float dmg = (float) (ChaosConfig.core.sheepBlastDamage * at(ChaosConfig.core.sheepStageDamage, stage()));
         if (dmg > 0) {
-            for (EntityLivingBase e : world.getEntitiesWithinAABB(EntityLivingBase.class, getEntityBoundingBox().grow(4),
+            for (EntityLivingBase e : world.getEntitiesWithinAABB(EntityLivingBase.class, getEntityBoundingBox().grow(4 + stage()),
                     x -> x != this && x.isEntityAlive() && x instanceof IMob && !(owner != null && ru.death.chaosshard.spell.SpellCaster.friend(owner, x)))) {
                 e.attackEntityFrom(DamageSource.causeMobDamage(this).setMagicDamage(), dmg);
             }
@@ -190,7 +247,7 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
             }
             return;
         }
-        if (charge() >= max()) {
+        if (charge() >= cap()) {
             if (ticksExisted % 20 == 0) {
                 discharge();
             }
@@ -211,8 +268,9 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (hand == EnumHand.MAIN_HAND && player.getHeldItem(hand).isEmpty()) {
             if (!world.isRemote) {
-                player.sendStatusMessage(new TextComponentTranslation("chaosshard.spark_sheep.status",
-                        charge(), max()), true);
+                int next = toNext();
+                player.sendStatusMessage(new TextComponentTranslation(next > 0 ? "chaosshard.spark_sheep.status" : "chaosshard.spark_sheep.status_max",
+                        new TextComponentTranslation("chaosshard.spark_sheep.stage." + stage()), charge(), cap(), next), true);
             }
             return true;
         }
@@ -254,6 +312,8 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setInteger("Charge", charge());
+        tag.setInteger("Stage", stage());
+        tag.setInteger("Blasts", blasts);
         if (getOwnerId() != null) {
             tag.setUniqueId("Owner", getOwnerId());
         }
@@ -262,6 +322,8 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
+        setStage(tag.getInteger("Stage"));
+        blasts = tag.getInteger("Blasts");
         setCharge(tag.getInteger("Charge"));
         setOwnerId(tag.hasUniqueId("Owner") ? tag.getUniqueId("Owner") : null);
     }
