@@ -164,6 +164,18 @@ public final class SpellCaster {
         return SpellEffects.range(p, s);
     }
 
+    /** Свой для игрока: другой игрок, его слуга или зверь, тварь Гнезда, приручённое им существо. */
+    public static boolean friend(java.util.UUID owner, Entity e) {
+        if (e == null || owner == null) {
+            return false;
+        }
+        if (e instanceof EntityPlayer || ru.death.chaosshard.servant.Servants.isServantOf(e, owner)
+                || ru.death.chaosshard.servant.Servants.isNest(e)) {
+            return true;
+        }
+        return e instanceof net.minecraft.entity.IEntityOwnable && owner.equals(((net.minecraft.entity.IEntityOwnable) e).getOwnerId());
+    }
+
     /** Прочитать заклинание: найти, что под взглядом, и применить. */
     public static void cast(EntityPlayerMP p, Spell s) {
         double r = range(p, s);
@@ -180,6 +192,9 @@ public final class SpellCaster {
                     p.getEntityBoundingBox().expand(look.x * r, look.y * r, look.z * r).grow(1))) {
                 if (!(e instanceof EntityLivingBase) || !e.canBeCollidedWith() || !e.isEntityAlive()) {
                     continue;
+                }
+                if (s == Spell.CURSE && friend(p.getUniqueID(), e)) {
+                    continue;   // проклятие проходит сквозь своих к врагу за ними
                 }
                 RayTraceResult hit = e.getEntityBoundingBox().grow(0.3).calculateIntercept(eye, stop);
                 if (hit != null) {

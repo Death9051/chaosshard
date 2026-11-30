@@ -908,6 +908,10 @@ public final class SpellEffects {
             SpellCaster.status(p, new TextComponentTranslation("chaosshard.spell.curse.no_target"));
             return false;
         }
+        if (SpellCaster.friend(p.getUniqueID(), t)) {
+            SpellCaster.status(p, new TextComponentTranslation("chaosshard.spell.curse.friend"));
+            return false;
+        }
         double power = SpellMods.power(p, s);
         int dur = (int) (300 * power);
         int kind = SpellData.branch(p, s), tier = SpellData.tier(p, s);
@@ -967,7 +971,7 @@ public final class SpellEffects {
         int tier = c.getInteger("tier");
         int jumps = tier >= 3 ? 2 : 1;
         List<EntityLivingBase> near = dead.world.getEntitiesWithinAABB(EntityLivingBase.class, dead.getEntityBoundingBox().grow(6),
-                x -> x != dead && x.isEntityAlive() && x instanceof IMob && curseOf(x) == null);
+                x -> x != dead && x.isEntityAlive() && x instanceof IMob && curseOf(x) == null && !SpellCaster.friend(owner, x));
         near.sort((x, y) -> Double.compare(x.getDistanceSq(dead), y.getDistanceSq(dead)));
         for (int i = 0; i < Math.min(jumps, near.size()); i++) {
             mark(near.get(i), owner, 1, tier, 300, c.getFloat("mult"));

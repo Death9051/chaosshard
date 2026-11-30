@@ -283,6 +283,7 @@ chaosshard.spell.shield=Shield
 chaosshard.spell.shield.desc=An absorbing Chaos shield for 20 s - spare health (Thread 1)
 chaosshard.spell.shield.lore=Emptiness between me and the blow. Thin, but mine.
 chaosshard.spell.curse.no_target=Curse needs a target in sight.
+chaosshard.spell.curse.friend=The Curse does not take hold on your own.
 chaosshard.note.spell.curse=Mark first - then the retinue.
 chaosshard.note.spell.shield=Renew it before it cracks.
 chaosshard.spell.curse.branch.a=Blight

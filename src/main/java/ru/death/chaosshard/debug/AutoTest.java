@@ -4167,6 +4167,23 @@ public final class AutoTest {
             }
             check(cast, "Проклятие легло");
             check(dealt > 4.5F, "по меченому урон больше: " + dealt);
+            // своих не проклинаем: ни слугу, ни приручённого волка
+            net.minecraft.entity.monster.EntityZombie mine = new net.minecraft.entity.monster.EntityZombie(ow);
+            mine.setPosition(o.getX() + 0.5, o.getY() + 1, o.getZ() + 6.5);
+            mine.getEntityData().setUniqueId(ru.death.chaosshard.servant.Servants.TAG_OWNER, me.getUniqueID());
+            ow.spawnEntity(mine);
+            net.minecraft.entity.passive.EntityWolf wolf = new net.minecraft.entity.passive.EntityWolf(ow);
+            wolf.setPosition(o.getX() + 1.5, o.getY() + 1, o.getZ() + 6.5);
+            wolf.setTamedBy(me);
+            ow.spawnEntity(wolf);
+            ready.run();
+            boolean onServant = ru.death.chaosshard.spell.SpellCaster.castAt(me, CU, null, EnumFacing.UP, mine, null);
+            ready.run();
+            boolean onWolf = ru.death.chaosshard.spell.SpellCaster.castAt(me, CU, null, EnumFacing.UP, wolf, null);
+            check(!onServant && !onWolf && !mine.getEntityData().hasKey("chaosshard_curse") && !wolf.getEntityData().hasKey("chaosshard_curse"),
+                    "на своего слугу и приручённого волка Проклятие не ложится");
+            mine.setDead();
+            wolf.setDead();
             // Порча: погибнув, передаёт метку соседу
             ru.death.chaosshard.spell.SpellData.debugSet(me, CU, 1, 1);
             net.minecraft.entity.monster.EntityZombie zn = new net.minecraft.entity.monster.EntityZombie(ow);

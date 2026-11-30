@@ -292,6 +292,7 @@ chaosshard.spell.shield=Щит
 chaosshard.spell.shield.desc=Поглощающий щит Хаоса на 20 с, запас здоровья (Нить 1)
 chaosshard.spell.shield.lore=Пустота между мной и ударом. Тонкая, но своя.
 chaosshard.spell.curse.no_target=Проклятию нужна цель под взглядом.
+chaosshard.spell.curse.friend=Проклятие не ложится на своих.
 chaosshard.note.spell.curse=Сначала метка, потом свита.
 chaosshard.note.spell.shield=Обновлять до того, как треснет.
 chaosshard.spell.curse.branch.a=Порча
