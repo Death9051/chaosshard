@@ -38,11 +38,14 @@ public class ItemGrimoire extends Item {
     /**
      * Книга: ПКМ — книга квестов. Магия: ПКМ — выбранное заклинание (по тому, что под взглядом).
      * Привязка: ПКМ только отдаёт указания слугам и сундукам (обрабатывают события слуг), сам Гримуар молчит.
-     * Shift+ПКМ в воздух — следующий режим. Колесо заклинаний — K, окно магии — P, каст из любой руки — клавиша каста.
+     * Shift+ПКМ в воздух — следующий режим. Во второй руке ПКМ ничего не делает. Колесо заклинаний — K, окно магии — P, каст из любой руки — клавиша каста.
      */
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
+        if (hand == EnumHand.OFF_HAND) {
+            return new ActionResult<>(EnumActionResult.PASS, stack);   // во второй руке Гримуар только для клавиш магии
+        }
         if (player.isSneaking()) {
             if (!world.isRemote) {
                 SpellCaster.toggleMode((EntityPlayerMP) player, stack);
@@ -76,7 +79,7 @@ public class ItemGrimoire extends Item {
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing,
                                       float hitX, float hitY, float hitZ) {
         ItemStack stack = player.getHeldItem(hand);
-        if (player.isSneaking()) {
+        if (hand == EnumHand.OFF_HAND || player.isSneaking()) {
             return EnumActionResult.PASS;
         }
         int mode = SpellCaster.mode(stack);

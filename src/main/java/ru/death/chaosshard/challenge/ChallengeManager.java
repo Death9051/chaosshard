@@ -833,7 +833,8 @@ public class ChallengeManager {
      */
     @SubscribeEvent
     public void onGrimoire(PlayerInteractEvent.RightClickItem event) {
-        if (event.getWorld().isRemote || !event.getEntityPlayer().isSneaking() || event.getItemStack().getItem() != ModItems.GRIMOIRE) {
+        if (event.getWorld().isRemote || event.getHand() != net.minecraft.util.EnumHand.MAIN_HAND || !event.getEntityPlayer().isSneaking()
+                || event.getItemStack().getItem() != ModItems.GRIMOIRE) {
             return;
         }
         Challenge c = of(event.getEntityPlayer());

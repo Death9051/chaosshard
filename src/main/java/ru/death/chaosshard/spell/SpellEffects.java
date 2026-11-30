@@ -909,8 +909,7 @@ public final class SpellEffects {
             return false;
         }
         if (SpellCaster.friend(p.getUniqueID(), t)) {
-            SpellCaster.status(p, new TextComponentTranslation("chaosshard.spell.curse.friend"));
-            return false;
+            return false;   // на своих не ложится, молча
         }
         double power = SpellMods.power(p, s);
         int dur = (int) (300 * power);

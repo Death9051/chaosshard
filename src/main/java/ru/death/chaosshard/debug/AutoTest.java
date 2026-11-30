@@ -4184,6 +4184,16 @@ public final class AutoTest {
                     "на своего слугу и приручённого волка Проклятие не ложится");
             mine.setDead();
             wolf.setDead();
+            // Гримуар во второй руке: ПКМ не переключает режим и не читает заклинаний
+            net.minecraft.item.ItemStack gr = new net.minecraft.item.ItemStack(ru.death.chaosshard.init.ModItems.GRIMOIRE);
+            me.setHeldItem(EnumHand.OFF_HAND, gr);
+            int modeBefore = ru.death.chaosshard.spell.SpellCaster.mode(gr);
+            me.setSneaking(true);
+            net.minecraft.util.EnumActionResult rOff = ru.death.chaosshard.init.ModItems.GRIMOIRE.onItemRightClick(ow, me, EnumHand.OFF_HAND).getType();
+            me.setSneaking(false);
+            check(rOff == net.minecraft.util.EnumActionResult.PASS && ru.death.chaosshard.spell.SpellCaster.mode(me.getHeldItemOffhand()) == modeBefore,
+                    "Гримуар во второй руке: Shift+ПКМ не меняет режим");
+            me.setHeldItem(EnumHand.OFF_HAND, net.minecraft.item.ItemStack.EMPTY);
             // Порча: погибнув, передаёт метку соседу
             ru.death.chaosshard.spell.SpellData.debugSet(me, CU, 1, 1);
             net.minecraft.entity.monster.EntityZombie zn = new net.minecraft.entity.monster.EntityZombie(ow);
