@@ -22,7 +22,7 @@ public class ModelTardigrade extends ModelBase {
     public final ModelRenderer[][] glow = new ModelRenderer[4][4];
 
     /** Сегменты: ширина, высота, длина и где по длине начинается (минус — к голове). */
-    private static final int[][] SEG = {{8, 8, 4, -6}, {10, 9, 4, -2}, {9, 8, 4, 2}, {7, 6, 3, 6}};
+    private static final int[][] SEG = {{7, 7, 4, -6}, {9, 8, 4, -2}, {9, 8, 4, 2}, {7, 6, 3, 6}};
     /** Низ тела (лапы короткие, 3 пикселя). */
     private static final float BOTTOM = 21F;
 
@@ -30,38 +30,49 @@ public class ModelTardigrade extends ModelBase {
         textureWidth = 64;
         textureHeight = 64;
         head = new ModelRenderer(this, 0, 0);
-        head.addBox(-3F, -2.5F, -4F, 6, 5, 4);
-        head.setRotationPoint(0F, BOTTOM - 4.5F, -6F);
+        head.addBox(-2.5F, -2F, -3F, 5, 4, 3);
+        head.addBox(-2F, -2.5F, -2.5F, 4, 5, 2);
+        head.setRotationPoint(0F, BOTTOM - 4F, -6F);
         snout = new ModelRenderer(this, 20, 0);
         snout.addBox(-1.5F, -1.5F, -2F, 3, 3, 2);
-        snout.setRotationPoint(0F, 0.5F, -4F);
+        snout.setRotationPoint(0F, 0.5F, -3F);
         head.addChild(snout);
-        int v = 10;
         for (int i = 0; i < 4; i++) {
             int[] d = SEG[i];
-            seg[i] = new ModelRenderer(this, 0, v);
-            seg[i].addBox(-d[0] / 2F, -d[1], 0F, d[0], d[1], d[2]);
+            // поперечник со срезанными углами: узкий высокий брусок и широкий низкий
+            // кожа однородная, поэтому все сегменты берут одну и ту же область текстуры
+            seg[i] = new ModelRenderer(this, 0, 10);
+            seg[i].addBox(-d[0] / 2F + 1F, -d[1], 0F, d[0] - 2, d[1], d[2]);
+            seg[i].setTextureOffset(0, 30);
+            seg[i].addBox(-d[0] / 2F, -d[1] + 1F, 0.5F, d[0], d[1] - 2, d[2] - 1);
             seg[i].setRotationPoint(0F, BOTTOM, d[3]);
-            v += d[1] + d[2] + 1;
         }
         float[] legZ = {-4.5F, -0.5F, 3.5F, 7F};
         for (int i = 0; i < 4; i++) {
             legL[i] = leg(legZ[i], 3.2F, i);
             legR[i] = leg(legZ[i], -3.2F, i);
         }
+        // светящиеся бугорки по бокам: с каждой стадией их больше, на поздних светятся и складки между сегментами
         for (int st = 0; st < 4; st++) {
-            int h = 2 + st;               // полоса шире с каждой стадией
             for (int i = 0; i < 4; i++) {
                 int[] d = SEG[i];
-                int hh = Math.min(h, d[1] - 2);
-                glow[st][i] = new ModelRenderer(this, 40, 0);
-                glow[st][i].addBox(d[0] / 2F - 0.3F, -d[1] / 2F - hh / 2F - 1F, 0.5F, 1, hh, d[2] - 1);
-                glow[st][i].addBox(-d[0] / 2F - 0.7F, -d[1] / 2F - hh / 2F - 1F, 0.5F, 1, hh, d[2] - 1);
-                if (st >= 2) {
-                    // на поздних стадиях свет выходит и на спину пятнами
-                    glow[st][i].addBox(-1F, -d[1] - 0.4F, 1F, 2, 1, Math.max(1, d[2] - 2));
+                ModelRenderer g = new ModelRenderer(this, 40, 0);
+                int n = Math.min(st + 1, 3);
+                for (int k = 0; k < n; k++) {
+                    float y = -d[1] + 2F + k * 2F * (d[1] - 4F) / Math.max(1, n);
+                    float z = 1F + (k % 2) * Math.max(0, d[2] - 3);
+                    g.addBox(d[0] / 2F - 0.4F, y, z, 1, 2, 2);
+                    g.addBox(-d[0] / 2F - 0.6F, y, z, 1, 2, 2);
                 }
-                glow[st][i].setRotationPoint(0F, BOTTOM, d[3]);
+                if (st >= 2 && i > 0) {
+                    // светящаяся складка-кольцо у переднего края сегмента
+                    g.addBox(-d[0] / 2F - 0.5F, -d[1] + 1.5F, -0.4F, d[0] + 1, 1, 1);
+                }
+                if (st >= 3) {
+                    g.addBox(-1F, -d[1] - 0.5F, 1F, 2, 1, 2);
+                }
+                g.setRotationPoint(0F, BOTTOM, d[3]);
+                glow[st][i] = g;
             }
         }
     }
@@ -82,7 +93,7 @@ public class ModelTardigrade extends ModelBase {
     @Override
     public void setLivingAnimations(EntityLivingBase e, float limbSwing, float limbSwingAmount, float partialTicks) {
         float eat = e instanceof EntitySparkSheep ? ((EntitySparkSheep) e).getHeadRotationPointY(partialTicks) : 0F;
-        head.rotationPointY = BOTTOM - 4.5F + eat * 3F;
+        head.rotationPointY = BOTTOM - 4F + eat * 3F;
     }
 
     @Override

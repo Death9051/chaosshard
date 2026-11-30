@@ -775,8 +775,9 @@ public class ClientTest {
                     // четыре Искроруна по стадиям обрастания 0..3, заряд растёт слева направо
                     for (int i = 0; i < 4; i++) {
                         ru.death.chaosshard.core.EntitySparkSheep sh = new ru.death.chaosshard.core.EntitySparkSheep(w2);
-                        sh.setPositionAndRotation(c.getX() - 4.5 + i * 3, c.getY(), c.getZ() + 10.5, 225F, 0F);
-                        sh.setRotationYawHead(225F);
+                        sh.setPositionAndRotation(c.getX() - 5.5 + i * 3.5, c.getY(), c.getZ() + 4.5, 270F, 0F);
+                        sh.setRotationYawHead(270F);
+                        sh.renderYawOffset = 270F;
                         sh.setNoAI(true);
                         sh.setStage(i);
                         sh.setCharge(sh.cap() * i / 4);
@@ -796,7 +797,7 @@ public class ClientTest {
                 // Искруны-тихоходки вблизи, сбоку: четыре стадии
                 onServer((s2, w2, p2) -> {
                     BlockPos c = netAt.add(0, 0, -24);
-                    p2.connection.setPlayerLocation(c.getX() + 7.5, c.getY() + 1.2, c.getZ() + 14.5, 135F, 15F);
+                    p2.connection.setPlayerLocation(c.getX() + 0.5, c.getY() + 2.2, c.getZ() + 11.5, 180F, 18F);
                 });
                 wait = 40;
                 step++;
