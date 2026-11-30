@@ -3471,10 +3471,10 @@ public final class AutoTest {
             check(cap == ru.death.chaosshard.lair.TileLair.CAPACITY[0] + ChaosConfig.core.cocoonCapacity && cn.roots.size() >= 1 && cn.sprouts.size() >= 1,
                     "Кокон добавил ёмкость: " + cap + ", корней " + cn.roots.size() + ", отростков " + cn.sprouts.size());
             int in = root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(300000, false);
-            check(in == 300000 && cn.energy == 300000, "Корень принял с кабеля в сеть: " + in);
+            check(in == ChaosConfig.core.rootRate && cn.energy == in, "Корень принял с кабеля в сеть не больше своего предела за тик: " + in);
             check(sprout.onLand() && sprout.rate(cn) == ChaosConfig.core.sproutRate, "Отросток на своей земле: предел " + sprout.rate(cn));
             int out = sprout.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
-            check(out == 50000 && cn.energy == 250000, "Отросток отдал из сети: " + out);
+            check(out == 50000 && cn.energy == in - 50000, "Отросток отдал из сети: " + out + ", осталось " + cn.energy);
             // отросток далеко от земли Якоря — по уровню Ядра
             BlockPos far = ow.getSpawnPoint().add(900, 0, 900);
             far = ow.getTopSolidOrLiquidBlock(far);
