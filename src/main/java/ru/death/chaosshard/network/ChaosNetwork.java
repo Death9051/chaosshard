@@ -39,6 +39,7 @@ public final class ChaosNetwork {
         CHANNEL.registerMessage(PacketMerchantAction.Handler.class, PacketMerchantAction.class, 25, Side.SERVER);
         CHANNEL.registerMessage(PacketPillarMarks.Handler.class, PacketPillarMarks.class, 26, Side.CLIENT);
         CHANNEL.registerMessage(PacketAltarStart.Handler.class, PacketAltarStart.class, 27, Side.SERVER);
+        CHANNEL.registerMessage(PacketBeetleConfig.Handler.class, PacketBeetleConfig.class, 28, Side.SERVER);
     }
 
     private ChaosNetwork() {

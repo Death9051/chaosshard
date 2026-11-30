@@ -42,17 +42,57 @@ public class TileLair extends TileEntity implements ITickable {
     public static final int[] CAPACITY = {100000, 500000, 2000000};
     public static final int[] OUTPUT = {2000, 8000, 32000};
 
-    public int energy() {
-        return energy;
+    /** Сеть Живого Ядра хозяина (null — хозяина нет или это клиент). */
+    public ru.death.chaosshard.core.CoreNet.Net net() {
+        return owner == null || world == null || world.isRemote ? null : ru.death.chaosshard.core.CoreNet.of(world, owner);
     }
 
+    /** Запас сети (раньше — своя батарея Ядра). */
+    public long energy() {
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        return n == null ? energy : n.energy;
+    }
+
+    /** Добавить в сеть энергию со снятого Ядра (старые предметы хранили заряд в себе). */
     public void setEnergy(int e) {
-        energy = Math.max(0, Math.min(capacity(), e));
-        markDirty();
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        if (n != null && e > 0) {
+            register();
+            n.energy += e;
+            ru.death.chaosshard.core.CoreNet.get(world).markDirty();
+        }
     }
 
-    public int capacity() {
-        return CAPACITY[level - 1];
+    /** Ёмкость всей сети (Ядра и Коконы). */
+    public long capacity() {
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        return n == null ? CAPACITY[level - 1] : n.capacity();
+    }
+
+    /** Записать это Ядро в сеть хозяина (уровень мог вырасти); заряд старой батареи — в общий запас. */
+    public void register() {
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        if (n == null) {
+            return;
+        }
+        String k = ru.death.chaosshard.core.CoreNet.key(world.provider.getDimension(), pos);
+        Integer was = n.cores.put(k, level);
+        if (was == null || was != level) {
+            ru.death.chaosshard.core.CoreNet.get(world).markDirty();
+        }
+        if (energy > 0) {
+            n.energy += energy;
+            energy = 0;
+            markDirty();
+            ru.death.chaosshard.core.CoreNet.get(world).markDirty();
+        }
+    }
+
+    public void unregister() {
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        if (n != null && n.cores.remove(ru.death.chaosshard.core.CoreNet.key(world.provider.getDimension(), pos)) != null) {
+            ru.death.chaosshard.core.CoreNet.get(world).markDirty();
+        }
     }
 
     public int output() {
@@ -92,6 +132,7 @@ public class TileLair extends TileEntity implements ITickable {
     public void setLevel(int l) {
         level = Math.max(1, Math.min(3, l));
         markDirty();
+        register();
         if (world != null) {
             net.minecraft.block.state.IBlockState s = world.getBlockState(pos);
             world.setBlockState(pos, s.withProperty(BlockLair.LEVEL, level), 3);
@@ -126,28 +167,36 @@ public class TileLair extends TileEntity implements ITickable {
         if (world.isRemote) {
             return;
         }
-        // своя выработка — в батарею, из батареи — машинам вокруг
-        energy = Math.min(capacity(), energy + power());
-        int left = Math.min(energy, output());
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        if (n == null) {
+            return;
+        }
+        if (timer % 100 == 0) {
+            register();
+        }
+        // своя выработка — в сеть, из сети — машинам вокруг
+        n.put(power(), false);
+        long left = Math.min(n.energy, output());
         for (EnumFacing f : EnumFacing.VALUES) {
             if (left <= 0) {
                 break;
             }
             TileEntity te = world.getTileEntity(pos.offset(f));
             if (te != null && !(te instanceof ru.death.chaosshard.anchor.TileAnchor) && !(te instanceof ru.death.chaosshard.tech.TileDefiledGenerator)
+                    && !(te instanceof ru.death.chaosshard.core.TileNetNode)
                     && te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) {
                 IEnergyStorage es = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
                 if (es != null && es.canReceive()) {
-                    int sent = es.receiveEnergy(left, false);
+                    int sent = es.receiveEnergy((int) Math.min(Integer.MAX_VALUE, left), false);
                     left -= sent;
-                    energy -= sent;
+                    n.take(sent, false);
                 }
             }
         }
         ++timer;
         if (timer % 20 == 0) {
             drawFromLand();
-            markDirty();
+            ru.death.chaosshard.core.CoreNet.get(world).markDirty();
         }
         if (level >= 3 && timer % 40 == 0) {
             citadelGuard();
@@ -178,9 +227,13 @@ public class TileLair extends TileEntity implements ITickable {
         if (owner == null) {
             return;
         }
+        ru.death.chaosshard.core.CoreNet.Net n = net();
+        if (n == null) {
+            return;
+        }
         int got = 0, f = 0, g = 0;
         for (TileEntity te : new java.util.ArrayList<>(world.loadedTileEntityList)) {
-            int room = capacity() - energy;
+            int room = (int) Math.min(Integer.MAX_VALUE, n.capacity() - n.energy);
             if (room <= 0) {
                 break;
             }
@@ -195,7 +248,7 @@ public class TileLair extends TileEntity implements ITickable {
                     if (e > 0) {
                         a.forgeEnergy -= e;
                         a.markDirty();
-                        energy += e;
+                        n.put(e, false);
                         got += e;
                     }
                 }
@@ -206,7 +259,7 @@ public class TileLair extends TileEntity implements ITickable {
                     IEnergyStorage es = te.getCapability(CapabilityEnergy.ENERGY, null);
                     if (es != null && es.canExtract()) {
                         int e = es.extractEnergy(room, false);
-                        energy += e;
+                        n.put(e, false);
                         got += e;
                     }
                 }
@@ -262,34 +315,28 @@ public class TileLair extends TileEntity implements ITickable {
         return 0;
     }
 
-    /** Батарея наружу: принимает от любых кабелей и отдаёт тем, что сами тянут (не больше предела за тик). */
+    /** Сеть наружу: принимает от любых кабелей и отдаёт тем, что сами тянут (не больше предела за тик). */
     private final IEnergyStorage out = new IEnergyStorage() {
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {
-            int n = Math.max(0, Math.min(maxReceive, capacity() - energy));
-            if (!simulate) {
-                energy += n;
-            }
-            return n;
+            ru.death.chaosshard.core.CoreNet.Net n = net();
+            return n == null ? 0 : (int) n.put(maxReceive, simulate);
         }
 
         @Override
         public int extractEnergy(int maxExtract, boolean simulate) {
-            int n = Math.max(0, Math.min(Math.min(maxExtract, output()), energy));
-            if (!simulate) {
-                energy -= n;
-            }
-            return n;
+            ru.death.chaosshard.core.CoreNet.Net n = net();
+            return n == null ? 0 : (int) n.take(Math.min(maxExtract, output()), simulate);
         }
 
         @Override
         public int getEnergyStored() {
-            return energy;
+            return (int) Math.min(Integer.MAX_VALUE, energy());
         }
 
         @Override
         public int getMaxEnergyStored() {
-            return capacity();
+            return (int) Math.min(Integer.MAX_VALUE, capacity());
         }
 
         @Override

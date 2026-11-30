@@ -69,6 +69,36 @@ public final class ChaosConfig {
     @Config.LangKey("chaosshard.config.order")
     public static final OrderCfg order = new OrderCfg();
 
+    @Config.Comment("Сеть Живого Ядра: Корни, Отростки, Коконы, Жуки-переносчики")
+    @Config.LangKey("chaosshard.config.core")
+    public static final CoreCfg core = new CoreCfg();
+
+    public static final class CoreCfg {
+        @Config.Comment("Ёмкость одного Кокона, FE")
+        @Config.RangeInt(min = 1000, max = 100000000)
+        public int cocoonCapacity = 1000000;
+
+        @Config.Comment("Сколько Корень забирает у соседей за тик, FE")
+        @Config.RangeInt(min = 1, max = 100000000)
+        public int rootRate = 100000;
+
+        @Config.Comment("Сколько Отросток отдаёт за тик на твоей осквернённой земле, FE (за её пределами — по уровню Ядра)")
+        @Config.RangeInt(min = 1, max = 100000000)
+        public int sproutRate = 100000;
+
+        @Config.Comment("Жук-переносчик: раз во сколько тиков переносит")
+        @Config.RangeInt(min = 1, max = 200)
+        public int beetleInterval = 10;
+
+        @Config.Comment("Жук-переносчик: сколько предметов за раз")
+        @Config.RangeInt(min = 1, max = 64)
+        public int beetleBatch = 16;
+
+        @Config.Comment("Жук-переносчик: энергия сети за предмет, если перенос между мирами, FE")
+        @Config.RangeInt(min = 0, max = 1000000)
+        public int beetleDimCost = 200;
+    }
+
     @Config.Comment("Торговец у Якоря: монеты Ancient Warfare, скупка добычи Lycanites")
     @Config.LangKey("chaosshard.config.merchant")
     public static final MerchantCfg merchant = new MerchantCfg();

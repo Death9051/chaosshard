@@ -27,6 +27,10 @@ public final class ModBlocks {
     public static Block BREACH_ALTAR;
     /** Осквернённая пашня: мотыга по скверной земле, воды не нужно. */
     public static Block DEFILED_FARMLAND;
+    /** Сеть Живого Ядра: Корень (приём), Отросток (отдача), Кокон (запас). */
+    public static Block CORE_ROOT, CORE_SPROUT, CORE_COCOON;
+    /** Жук-переносчик: переносит предметы между инвентарями по каналу. */
+    public static Block CARRIER_BEETLE;
     public static Block RITUAL_SPIRE;
     /** Знак мела — без своего предмета (рисуется Мелом Хаоса). */
     public static Block CHALK;
@@ -90,6 +94,18 @@ public final class ModBlocks {
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "chaos_anchor"));
         BREACH_ALTAR = add(new ru.death.chaosshard.breach.BlockBreachAltar(), "breach_altar");
         DEFILED_FARMLAND = add(new ru.death.chaosshard.anchor.BlockDefiledFarmland(), "defiled_farmland");
+        CORE_ROOT = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.ROOT), "core_root");
+        CORE_SPROUT = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.SPROUT), "core_sprout");
+        CORE_COCOON = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.COCOON), "core_cocoon");
+        CARRIER_BEETLE = add(new ru.death.chaosshard.core.BlockCarrierBeetle(), "carrier_beetle");
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetRoot.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "core_root"));
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetSprout.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "core_sprout"));
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetCocoon.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "core_cocoon"));
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileCarrierBeetle.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "carrier_beetle"));
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.breach.TileBreachAltar.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "breach_altar"));
         RITUAL_SPIRE = add(new ru.death.chaosshard.breach.BlockRitualSpire(), "ritual_spire");

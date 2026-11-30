@@ -96,7 +96,7 @@ public class BlockLair extends Block {
 
     @Override
     public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state, @Nullable TileEntity te, ItemStack tool) {
-        DROP_ENERGY.set(te instanceof TileLair ? ((TileLair) te).energy() : 0);
+        DROP_ENERGY.set(0);   // запас живёт в сети Ядра, а не в блоке
         try {
             super.harvestBlock(world, player, pos, state, te, tool);
         } finally {
@@ -187,7 +187,8 @@ public class BlockLair extends Block {
             if (lv > 1) {
                 ((TileLair) te).setLevel(lv);
             }
-            ((TileLair) te).setEnergy(energyOf(stack));
+            ((TileLair) te).register();
+            ((TileLair) te).setEnergy(energyOf(stack));   // старые предметы ещё несут заряд в себе
         }
         data.set(p.getUniqueID(), world.provider.getDimension(), pos.toImmutable());
         if (lv >= 3) {
@@ -202,6 +203,7 @@ public class BlockLair extends Block {
         if (!world.isRemote) {
             TileEntity te = world.getTileEntity(pos);
             if (te instanceof TileLair && ((TileLair) te).getOwner() != null) {
+                ((TileLair) te).unregister();
                 LairData d = LairData.get(world);
                 if (pos.equals(d.lairOf(((TileLair) te).getOwner(), world.provider.getDimension()))) {
                     d.set(((TileLair) te).getOwner(), world.provider.getDimension(), null);
@@ -284,8 +286,18 @@ public class BlockLair extends Block {
         v.setInteger("radius", lair.radius());
         v.setInteger("power", lair.power());
         v.setInteger("base", TileLair.POWER[lair.getLevel() - 1]);
-        v.setInteger("energy", lair.energy());
-        v.setInteger("capacity", lair.capacity());
+        v.setLong("energy", lair.energy());
+        v.setLong("capacity", lair.capacity());
+        ru.death.chaosshard.core.CoreNet.Net net = lair.net();
+        if (net != null) {
+            v.setInteger("netIn", net.inRate);
+            v.setInteger("netOut", net.outRate);
+            v.setInteger("cores", net.cores.size());
+            v.setInteger("roots", net.roots.size());
+            v.setInteger("sprouts", net.sprouts.size());
+            v.setInteger("cocoons", net.cocoons.size());
+            v.setInteger("outside", net.outsideRate());
+        }
         v.setInteger("output", lair.output());
         v.setInteger("inflow", lair.inflow());
         v.setInteger("forges", lair.forges());

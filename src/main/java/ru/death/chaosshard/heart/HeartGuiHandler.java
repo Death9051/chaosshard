@@ -16,6 +16,7 @@ public class HeartGuiHandler implements IGuiHandler {
     public static final int ENCHANTER = 3;
     public static final int LAIR = 4;
     public static final int ALTAR = 5;
+    public static final int BEETLE = 6;
 
     @Nullable
     @Override
@@ -36,6 +37,9 @@ public class HeartGuiHandler implements IGuiHandler {
         if (id == ALTAR && te instanceof ru.death.chaosshard.breach.TileBreachAltar) {
             return new ru.death.chaosshard.breach.ContainerBreachAltar(player, (ru.death.chaosshard.breach.TileBreachAltar) te);
         }
+        if (id == BEETLE && te instanceof ru.death.chaosshard.core.TileCarrierBeetle) {
+            return new ru.death.chaosshard.core.ContainerCarrierBeetle(player, (ru.death.chaosshard.core.TileCarrierBeetle) te);
+        }
         return id == HEART && te instanceof TileHeart ? new ContainerHeart(player.inventory, (TileHeart) te) : null;
     }
 
@@ -53,6 +57,10 @@ public class HeartGuiHandler implements IGuiHandler {
         if (id == ENCHANTER && te instanceof ru.death.chaosshard.enchant.TileChaosEnchanter) {
             return new ru.death.chaosshard.enchant.client.GuiChaosEnchanter(new ru.death.chaosshard.enchant.ContainerChaosEnchanter(
                     player, (ru.death.chaosshard.enchant.TileChaosEnchanter) te));
+        }
+        if (id == BEETLE && te instanceof ru.death.chaosshard.core.TileCarrierBeetle) {
+            return new ru.death.chaosshard.core.client.GuiCarrierBeetle(
+                    new ru.death.chaosshard.core.ContainerCarrierBeetle(player, (ru.death.chaosshard.core.TileCarrierBeetle) te));
         }
         if (id == ALTAR && te instanceof ru.death.chaosshard.breach.TileBreachAltar) {
             return new ru.death.chaosshard.breach.client.GuiBreachAltar(
