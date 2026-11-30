@@ -117,6 +117,43 @@ public final class ChaosConfig {
         @Config.Comment("Жилодрев: шанс, что срезанный лист уронит Росток")
         @Config.RangeDouble(min = 0, max = 1)
         public double treeSproutChance = 0.02;
+
+        @Config.Comment("Желудок: сколько жижи помещается (жижа за предмет = его сытность или число из списка ниже, умноженное на 10)")
+        @Config.RangeInt(min = 10, max = 1000000)
+        public int stomachCapacity = 5000;
+
+        @Config.Comment("Желудок: раз во сколько тиков переваривает одну штуку")
+        @Config.RangeInt(min = 1, max = 1200)
+        public int stomachDigestTicks = 40;
+
+        @Config.Comment("Желудок: радиус подкормки, блоков. Каждая растущая постройка рядом тратит 1 жижу в секунду")
+        @Config.RangeInt(min = 1, max = 32)
+        public int stomachRadius = 8;
+
+        @Config.Comment("Желудок: во сколько раз быстрее растут подкормленные постройки")
+        @Config.RangeDouble(min = 1, max = 20)
+        public double stomachBoost = 2.5;
+
+        @Config.Comment({"Желудок: что он ест кроме еды и сколько это стоит (предмет=число, предмет@мета=число или ore:словарь=число).",
+                "Еда идёт по своей сытности."})
+        public String[] stomachFood = {"minecraft:bone=3", "minecraft:dye@15=1", "minecraft:wheat_seeds=1", "minecraft:pumpkin_seeds=1",
+                "minecraft:melon_seeds=1", "minecraft:beetroot_seeds=1", "minecraft:feather=1", "minecraft:leather=2", "minecraft:egg=2",
+                "minecraft:string=1", "minecraft:wheat=2", "minecraft:sugar_cane=1", "minecraft:cactus=1", "minecraft:vine=1",
+                "minecraft:tallgrass=1", "ore:treeSapling=2", "ore:treeLeaves=1", "ore:listAllseed=1", "ore:bone=3", "ore:slimeball=2"};
+
+        @Config.Comment("Целебный бутон: сколько тиков раскрывается от бутона до полного цвета (у каждого ещё своя скорость, 0.8–1.25)")
+        @Config.RangeInt(min = 60, max = 10000000)
+        public int budGrowTicks = 24000;
+
+        @Config.Comment("Целебный бутон: раз во сколько тиков лечит")
+        @Config.RangeInt(min = 5, max = 1200)
+        public int budInterval = 40;
+
+        @Config.Comment("Целебный бутон: радиус лечения на ступенях 1, 2, 3")
+        public int[] budRadius = {4, 6, 8};
+
+        @Config.Comment("Целебный бутон: сколько здоровья за раз на ступенях 1, 2, 3 (2 = одно сердце)")
+        public double[] budHeal = {0.5, 1.0, 1.5};
     }
 
     @Config.Comment("Торговец у Якоря: монеты Ancient Warfare, скупка добычи Lycanites")

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " M ",
+    "ERE",
+    " E "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:speckled_melon"
+    },
+    "E": {
+      "item": "chaosshard:chaos_essence"
+    },
+    "R": {
+      "item": "minecraft:red_flower",
+      "data": 0
+    }
+  },
+  "result": {
+    "item": "chaosshard:heal_bud"
+  }
+}

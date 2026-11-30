@@ -3646,6 +3646,78 @@ public final class AutoTest {
             for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
                     new net.minecraft.util.math.AxisAlignedBB(o).grow(16))) ei.setDead();
         });
+        step("Желудок и Целебный бутон: жижа ускоряет рост, бутон лечит только своих", () -> {
+            net.minecraft.block.Block dirtB = net.minecraft.block.Block.getBlockFromName("defiledlands:dirt_defiled");
+            net.minecraft.block.state.IBlockState soilS = (dirtB != null ? dirtB : ModBlocks.CHAOS_CRUST).getDefaultState();
+            BlockPos o = new BlockPos(base.getX() - 200, 140, base.getZ() + 160);
+            for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) for (int dy = -1; dy <= 4; dy++) {
+                if (!ow.isAirBlock(o.add(dx, dy, dz))) ow.setBlockToAir(o.add(dx, dy, dz));
+            }
+            for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) ow.setBlockState(o.add(dx, -1, dz), soilS, 2);
+            // Желудок
+            BlockPos sp = o.add(3, 0, 0);
+            ow.setBlockState(sp, ModBlocks.STOMACH.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileStomach st = (ru.death.chaosshard.core.TileStomach) ow.getTileEntity(sp);
+            check(ru.death.chaosshard.core.Stomachs.value(new net.minecraft.item.ItemStack(net.minecraft.init.Items.ROTTEN_FLESH)) == 40
+                            && ru.death.chaosshard.core.Stomachs.value(new net.minecraft.item.ItemStack(net.minecraft.init.Items.BONE)) == 30
+                            && ru.death.chaosshard.core.Stomachs.value(new net.minecraft.item.ItemStack(Blocks.COBBLESTONE)) == 0,
+                    "Желудок ест плоть и кости, а булыжник нет");
+            check(st.insert(new net.minecraft.item.ItemStack(net.minecraft.init.Items.ROTTEN_FLESH, 3)).isEmpty()
+                    && !st.insert(new net.minecraft.item.ItemStack(Blocks.COBBLESTONE)).isEmpty(), "плоть легла в Желудок, булыжник нет");
+            st.digest();
+            st.update();
+            check(st.juice() == 40 && st.stored() == 2, "переварил одну плоть: жижи " + st.juice() + ", осталось " + st.stored());
+            double b = ru.death.chaosshard.core.Stomachs.boost(ow, o);
+            check(b == ChaosConfig.core.stomachBoost && st.juice() == 39, "подкормка рядом: рост x" + b + ", жижи " + st.juice());
+            check(ru.death.chaosshard.core.Stomachs.boost(ow, o.add(40, 0, 0)) == 1.0, "вдали от Желудка подкормки нет");
+            // Целебный бутон
+            check(!ModBlocks.HEAL_BUD.canPlaceBlockAt(ow, o.add(0, 1, 0)), "бутон не сажается мимо скверны");
+            ow.setBlockState(o, ModBlocks.HEAL_BUD.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileHealBud tb = (ru.death.chaosshard.core.TileHealBud) ow.getTileEntity(o);
+            tb.plant(me.getUniqueID(), 1F);
+            net.minecraft.entity.monster.EntityZombie mine = new net.minecraft.entity.monster.EntityZombie(ow);
+            mine.setPosition(o.getX() + 1.5, o.getY(), o.getZ() + 1.5);
+            mine.getEntityData().setUniqueId(ru.death.chaosshard.servant.Servants.TAG_OWNER, me.getUniqueID());
+            ow.spawnEntity(mine);
+            net.minecraft.entity.monster.EntityZombie foe = new net.minecraft.entity.monster.EntityZombie(ow);
+            foe.setPosition(o.getX() - 1.5, o.getY(), o.getZ() + 1.5);
+            ow.spawnEntity(foe);
+            net.minecraft.entity.passive.EntityWolf wolf = new net.minecraft.entity.passive.EntityWolf(ow);
+            wolf.setPosition(o.getX() + 1.5, o.getY(), o.getZ() - 1.5);
+            wolf.setTamedBy(me);
+            ow.spawnEntity(wolf);
+            mine.setHealth(5);
+            foe.setHealth(5);
+            wolf.setHealth(4);
+            check(tb.pulse() == 0, "закрытый бутон не лечит");
+            tb.growStage();
+            int healed = tb.pulse();
+            check(tb.stage() == 1 && mine.getHealth() == 5.5F && wolf.getHealth() == 4.5F && foe.getHealth() == 5F,
+                    "раскрытый бутон лечит слугу и волка, а чужого нет: слуга " + mine.getHealth() + ", волк " + wolf.getHealth()
+                            + ", чужой " + foe.getHealth() + ", всего " + healed);
+            tb.growStage();
+            tb.growStage();
+            check(tb.stage() == 3 && !tb.growStage() && ru.death.chaosshard.core.TileHealBud.radius(3) == 8, "бутон в полном цвету, дальше не растёт");
+            // подкормленный бутон растёт быстрее
+            BlockPos b2 = o.add(-3, 0, -3);
+            ow.setBlockState(b2, ModBlocks.HEAL_BUD.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileHealBud tb2 = (ru.death.chaosshard.core.TileHealBud) ow.getTileEntity(b2);
+            tb2.plant(me.getUniqueID(), 1F);
+            for (int i = 0; i < 20; i++) tb2.update();
+            double fed = tb2.progress();
+            st.spend(st.juice());
+            for (int i = 0; i < 20; i++) tb2.update();
+            double hungry = tb2.progress() - fed;
+            check(fed == 20 * ChaosConfig.core.stomachBoost && hungry == 20, "с Желудком бутон рос быстрее: " + fed + " против " + hungry);
+            mine.setDead();
+            foe.setDead();
+            wolf.setDead();
+            ow.setBlockToAir(o);
+            ow.setBlockToAir(b2);
+            ow.setBlockToAir(sp);
+            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
+                    new net.minecraft.util.math.AxisAlignedBB(o).grow(10))) ei.setDead();
+        });
         step("гул машин: провода не машины, замер не падает", () -> {
             check(ru.death.chaosshard.tech.MachineHum.carrier("universal_cable") && ru.death.chaosshard.tech.MachineHum.carrier("energycube")
                     && !ru.death.chaosshard.tech.MachineHum.carrier("machine_pulverizer"), "провода и хранилища отсеяны");

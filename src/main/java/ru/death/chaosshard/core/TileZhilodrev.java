@@ -135,7 +135,7 @@ public class TileZhilodrev extends TileNetNode {
         }
         double step = grown ? ChaosConfig.core.treeRegrowTicks
                 : ChaosConfig.core.treeGrowTicks / (double) (plan().size() + 1);
-        progress += 20 * speed;
+        progress += 20 * speed * Stomachs.boost(world, pos);
         for (int guard = 0; guard < 8 && progress >= step; guard++) {
             progress -= step;
             if (!growOne()) {

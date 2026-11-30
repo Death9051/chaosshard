@@ -31,6 +31,8 @@ public final class ModBlocks {
     public static Block CORE_ROOT, CORE_SPROUT, CORE_COCOON;
     /** Жилодрев: Росток/Сердцевина, ствол и листва (у ствола и листвы нет предмета). */
     public static Block ZHILODREV, ZHILODREV_LOG, ZHILODREV_LEAVES;
+    /** Желудок (переваривает органику в жижу, подкармливает рост) и Целебный бутон (лечит своих). */
+    public static Block STOMACH, HEAL_BUD;
     /** Жук-переносчик: переносит предметы между инвентарями по каналу. */
     public static Block CARRIER_BEETLE;
     public static Block RITUAL_SPIRE;
@@ -101,6 +103,12 @@ public final class ModBlocks {
         CORE_COCOON = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.COCOON), "core_cocoon");
         CARRIER_BEETLE = add(new ru.death.chaosshard.core.BlockCarrierBeetle(), "carrier_beetle");
         ZHILODREV = add(new ru.death.chaosshard.core.BlockZhilodrev(), "zhilodrev");
+        STOMACH = add(new ru.death.chaosshard.core.BlockStomach(), "stomach");
+        HEAL_BUD = add(new ru.death.chaosshard.core.BlockHealBud(), "heal_bud");
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileStomach.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "stomach"));
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileHealBud.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "heal_bud"));
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileZhilodrev.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "zhilodrev"));
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetRoot.class,

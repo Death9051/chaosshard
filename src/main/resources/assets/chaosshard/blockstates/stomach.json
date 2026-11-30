@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "fed=false": {"model": "chaosshard:stomach"},
+    "fed=true": {"model": "chaosshard:stomach_fed"}
+  }
+}

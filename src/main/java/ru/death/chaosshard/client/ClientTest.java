@@ -764,7 +764,15 @@ public class ClientTest {
                     }
                     BlockPos sp = c.add(0, 0, 6);
                     w2.setBlockState(sp, ru.death.chaosshard.init.ModBlocks.ZHILODREV.getDefaultState(), 3);
-                    p2.connection.setPlayerLocation(c.getX() + 0.5, c.getY() + 3, c.getZ() + 19.5, 180F, 8F);
+                    // Желудок (сытый) и четыре ступени Целебного бутона
+                    w2.setBlockState(c.add(-4, 0, 7), ru.death.chaosshard.init.ModBlocks.STOMACH.getDefaultState()
+                            .withProperty(ru.death.chaosshard.core.BlockStomach.FED, true), 3);
+                    ((ru.death.chaosshard.core.TileStomach) w2.getTileEntity(c.add(-4, 0, 7))).insert(new ItemStack(net.minecraft.init.Items.BONE, 64));
+                    for (int i = 0; i < 4; i++) {
+                        w2.setBlockState(c.add(2 + i, 0, 7), ru.death.chaosshard.init.ModBlocks.HEAL_BUD.getDefaultState()
+                                .withProperty(ru.death.chaosshard.core.BlockHealBud.AGE, i), 3);
+                    }
+                    p2.connection.setPlayerLocation(c.getX() + 0.5, c.getY() + 3, c.getZ() + 17.5, 180F, 10F);
                 });
                 wait = 60;
                 step++;
