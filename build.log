@@ -57,15 +57,15 @@ Cleaning up generated debuginfo
 > Task :decompileSrgJar
 Didn't find cached decompiled jar, decompiling and saving to /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/1.0.342-3bcc7ff2caa3c44ef8a4ae34bd7503f35aae66fe83874c4549de26a264180930.jar
 Decompiling the srg jar with fernflower
-  Decompiling took 58047 ms
+  Decompiling took 72904 ms
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 214 ms
+  Stage 1 took 296 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 83 ms
+  Stage 2 took 129 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 3695 ms
+  Stage 3 took 4517 ms
 Fixup stage 4 - injecting package-info
   Injected 119 package-infos
   Stage 4 took 2 ms
@@ -128,6 +128,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 37s
+BUILD SUCCESSFUL in 3m 10s
 24 actionable tasks: 24 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
