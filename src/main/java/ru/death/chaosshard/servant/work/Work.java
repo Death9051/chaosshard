@@ -126,6 +126,7 @@ public class Work {
     /** Заплечная сумка слуги: добыча, которой не нашлось места в сундуке. */
     public static final String TAG_PACK = "chaosshard_pack";
     private static final String TAG_PACK_WARN = "chaosshard_pack_warn";
+    private static final String TAG_PACK_NEXT = "chaosshard_pack_next";
 
     /**
      * Положить добычу в сундук (по Нити). Не влезло — в заплечную сумку слуги, а не на сундук:
@@ -184,7 +185,21 @@ public class Work {
         if (!m.getEntityData().hasKey(TAG_PACK)) {
             return false;
         }
-        if (m.world.getTotalWorldTime() % 20 == Math.floorMod(m.getEntityId(), 20)) {
+        // раз в секунду, но не по остатку от времени: задачи ИИ опрашиваются не каждый тик и могли его пропускать
+        long now = m.world.getTotalWorldTime();
+        if (now >= m.getEntityData().getLong(TAG_PACK_NEXT)) {
+            m.getEntityData().setLong(TAG_PACK_NEXT, now + 20);
+            unpack(m);
+        }
+        return m.getEntityData().hasKey(TAG_PACK);
+    }
+
+    /** Выложить сумку в сундук сейчас же (что не влезло — остаётся в сумке). true — в сумке что-то осталось. */
+    public static boolean unpack(EntityCreature m) {
+        if (!m.getEntityData().hasKey(TAG_PACK)) {
+            return false;
+        }
+        {
             IItemHandler h = handler(m.world, chest(m));
             java.util.List<ItemStack> items = packed(m);
             m.getEntityData().removeTag(TAG_PACK);

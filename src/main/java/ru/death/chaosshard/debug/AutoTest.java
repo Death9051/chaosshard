@@ -1508,7 +1508,8 @@ public final class AutoTest {
         });
         sleep(45);
         step("место освободилось: сумка выложена в сундук", () -> {
-            ru.death.chaosshard.servant.work.Work.waitsForRoom((net.minecraft.entity.EntityCreature) miner);
+            // слуга выкладывает сумку раз в секунду (свой тик из 20); здесь — сразу, чтобы не зависеть от того, где он сейчас
+            ru.death.chaosshard.servant.work.Work.unpack((net.minecraft.entity.EntityCreature) miner);
             check(ru.death.chaosshard.servant.work.Work.packed(miner).isEmpty(), "сумка пуста");
             net.minecraft.tileentity.TileEntityChest tc = (net.minecraft.tileentity.TileEntityChest) ow.getTileEntity(chest);
             int cobble = 0;
