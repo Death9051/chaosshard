@@ -97,6 +97,26 @@ public final class ChaosConfig {
         @Config.Comment("Жук-переносчик: энергия сети за предмет, если перенос между мирами, FE")
         @Config.RangeInt(min = 0, max = 1000000)
         public int beetleDimCost = 200;
+
+        @Config.Comment("Жилодрев: энергия за тик от одного живого листа, FE")
+        @Config.RangeInt(min = 0, max = 100000)
+        public int treeLeafRate = 8;
+
+        @Config.Comment("Жилодрев: ёмкость сети от одного блока ствола, FE")
+        @Config.RangeInt(min = 0, max = 10000000)
+        public int treeLogCapacity = 14000;
+
+        @Config.Comment("Жилодрев: сколько тиков растёт от Ростка до взрослого дерева (у каждого дерева ещё своя скорость, 0.8–1.25)")
+        @Config.RangeInt(min = 200, max = 10000000)
+        public int treeGrowTicks = 72000;
+
+        @Config.Comment("Жилодрев: раз во сколько тиков взрослое дерево отращивает один срезанный блок")
+        @Config.RangeInt(min = 20, max = 1000000)
+        public int treeRegrowTicks = 600;
+
+        @Config.Comment("Жилодрев: шанс, что срезанный лист уронит Росток")
+        @Config.RangeDouble(min = 0, max = 1)
+        public double treeSproutChance = 0.02;
     }
 
     @Config.Comment("Торговец у Якоря: монеты Ancient Warfare, скупка добычи Lycanites")

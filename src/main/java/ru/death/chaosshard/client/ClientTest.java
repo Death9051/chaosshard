@@ -747,6 +747,34 @@ public class ClientTest {
                 return;
             case 79:
                 mc.displayGuiScreen(null);
+                // Жилодрев: три взрослых дерева из разных зёрен на корке Преддверия и Росток рядом
+                onServer((s2, w2, p2) -> {
+                    BlockPos c = netAt.add(0, 0, -24);
+                    for (int dx = -14; dx <= 14; dx++) for (int dz = -8; dz <= 8; dz++) {
+                        w2.setBlockState(c.add(dx, -1, dz), ru.death.chaosshard.init.ModBlocks.CHAOS_CRUST.getDefaultState(), 2);
+                        for (int dy = 0; dy < 20; dy++) w2.setBlockToAir(c.add(dx, dy, dz));
+                    }
+                    long[] seeds = {101L, 2024L, 77777L};
+                    for (int i = 0; i < 3; i++) {
+                        BlockPos t = c.add(-9 + i * 9, 0, 0);
+                        w2.setBlockState(t, ru.death.chaosshard.init.ModBlocks.ZHILODREV.getDefaultState(), 3);
+                        ru.death.chaosshard.core.TileZhilodrev tz = (ru.death.chaosshard.core.TileZhilodrev) w2.getTileEntity(t);
+                        tz.plant(p2.getUniqueID(), seeds[i], 1F);
+                        tz.growAll();
+                    }
+                    BlockPos sp = c.add(0, 0, 6);
+                    w2.setBlockState(sp, ru.death.chaosshard.init.ModBlocks.ZHILODREV.getDefaultState(), 3);
+                    p2.connection.setPlayerLocation(c.getX() + 0.5, c.getY() + 3, c.getZ() + 19.5, 180F, 8F);
+                });
+                wait = 60;
+                step++;
+                return;
+            case 80:
+                shot = "53_zhilodrev";
+                wait = 5;
+                step++;
+                return;
+            case 81:
                 finish();
                 step++;
                 return;

@@ -3566,6 +3566,86 @@ public final class AutoTest {
             nether.setBlockToAir(n);
             check(cn.beetles.isEmpty(), "снятые жуки ушли из сети: каналов " + cn.beetles.size());
         });
+        step("Жилодрев: растёт только на скверне, листва даёт ток в сеть, ствол держит запас, срезанное отрастает", () -> {
+            java.util.Set<String> shapes = new java.util.HashSet<>();
+            int minL = 9999, maxL = 0;
+            boolean order = true;
+            for (long sd = 1; sd <= 30; sd++) {
+                ru.death.chaosshard.core.ZhilodrevPlan pl = ru.death.chaosshard.core.ZhilodrevPlan.generate(sd * 7919L);
+                shapes.add(pl.height + "/" + pl.branches + "/" + pl.leaves + "/" + pl.logs);
+                minL = Math.min(minL, pl.leaves);
+                maxL = Math.max(maxL, pl.leaves);
+                for (int i = 0; i < pl.size(); i++) {
+                    order &= pl.parent.get(i) < i;
+                }
+            }
+            check(shapes.size() >= 25 && minL >= 30 && maxL <= 250 && order,
+                    "деревья разные: " + shapes.size() + " форм из 30, листвы " + minL + "–" + maxL + ", рост от родителя " + order);
+            net.minecraft.block.Block dirtB = net.minecraft.block.Block.getBlockFromName("defiledlands:dirt_defiled");
+            net.minecraft.block.state.IBlockState soilS = (dirtB != null ? dirtB : ModBlocks.CHAOS_CRUST).getDefaultState();
+            BlockPos o = new BlockPos(base.getX() - 160, 140, base.getZ() + 160);
+            for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 11; dz++) for (int dy = -1; dy <= 20; dy++) {
+                if (!ow.isAirBlock(o.add(dx, dy, dz))) ow.setBlockToAir(o.add(dx, dy, dz));
+            }
+            ow.setBlockState(o.down(), soilS, 3);
+            // Ядро рядом, чтобы сеть не спала
+            BlockPos cp = o.add(0, 0, -14);
+            ow.setBlockState(cp.down(), Blocks.STONE.getDefaultState(), 3);
+            ow.setBlockState(cp, ModBlocks.LAIR.getDefaultState(), 3);
+            ru.death.chaosshard.lair.TileLair core = (ru.death.chaosshard.lair.TileLair) ow.getTileEntity(cp);
+            core.setOwner(me);
+            core.register();
+            ru.death.chaosshard.core.CoreNet.Net cn = ru.death.chaosshard.core.CoreNet.of(ow, me.getUniqueID());
+            // на камень Росток не сажается
+            BlockPos bad = o.add(0, 0, 13);
+            ow.setBlockState(bad.down(), Blocks.STONE.getDefaultState(), 3);
+            check(!ModBlocks.ZHILODREV.canPlaceBlockAt(ow, bad) && ModBlocks.ZHILODREV.canPlaceBlockAt(ow, o), "Росток сажается на скверну, а на камень нет");
+            ow.setBlockState(o, ModBlocks.ZHILODREV.getDefaultState(), 3);
+            ru.death.chaosshard.core.TileZhilodrev tz = (ru.death.chaosshard.core.TileZhilodrev) ow.getTileEntity(o);
+            tz.plant(me.getUniqueID(), 424242L, 1F);
+            ru.death.chaosshard.core.ZhilodrevPlan pl = tz.plan();
+            tz.growOne();
+            check(tz.isHeart() && ow.getTileEntity(o) == tz, "Росток стал Сердцевиной, память дерева та же");
+            tz.growAll();
+            check(tz.grown() && tz.leaves() == pl.leaves && tz.logs() == pl.logs,
+                    "дерево выросло целиком: листвы " + tz.leaves() + "/" + pl.leaves + ", ствола " + tz.logs() + "/" + pl.logs);
+            String key = ru.death.chaosshard.core.CoreNet.key(ow.provider.getDimension(), o);
+            long cap = (long) (pl.logs + 1) * ChaosConfig.core.treeLogCapacity;
+            check(cn.trees.containsKey(key) && cn.trees.get(key) == cap, "ствол дал сети запас: " + cn.trees.get(key) + " FE");
+            cn.energy = 0;
+            tz.update();
+            check(cn.energy == (long) pl.leaves * ChaosConfig.core.treeLeafRate, "листва дала за тик " + cn.energy + " FE");
+            // срезать пять листьев: выработка падает, потом лист отрастает
+            int cut = 0;
+            for (int i = pl.size() - 1; i >= 0 && cut < 5; i--) {
+                if (pl.type.get(i) == ru.death.chaosshard.core.ZhilodrevPlan.LEAF) {
+                    int[] q = pl.pos.get(i);
+                    ow.setBlockToAir(o.add(q[0], q[1], q[2]));
+                    cut++;
+                }
+            }
+            tz.recount();
+            int afterCut = tz.leaves();
+            tz.growOne();
+            tz.recount();
+            check(afterCut == pl.leaves - 5 && tz.leaves() == pl.leaves - 4, "срезанная листва отрастает: " + afterCut + " → " + tz.leaves());
+            // Сердцевину срубили: дерево осыпается и уходит из сети
+            ow.setBlockToAir(o);
+            int left = 0;
+            for (int[] q : pl.pos) {
+                net.minecraft.block.Block b = ow.getBlockState(o.add(q[0], q[1], q[2])).getBlock();
+                if (b == ModBlocks.ZHILODREV_LEAVES || b == ModBlocks.ZHILODREV_LOG) left++;
+            }
+            check(left == 0 && !cn.trees.containsKey(key), "без Сердцевины дерево засохло, осталось блоков " + left);
+            // Росток без скверны под собой отваливается
+            ow.setBlockState(o, ModBlocks.ZHILODREV.getDefaultState(), 3);
+            ow.setBlockState(o.down(), Blocks.STONE.getDefaultState(), 3);
+            check(ow.isAirBlock(o), "Росток без скверны отвалился");
+            ow.setBlockToAir(cp);
+            ow.setBlockToAir(cp.down());
+            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
+                    new net.minecraft.util.math.AxisAlignedBB(o).grow(16))) ei.setDead();
+        });
         step("гул машин: провода не машины, замер не падает", () -> {
             check(ru.death.chaosshard.tech.MachineHum.carrier("universal_cable") && ru.death.chaosshard.tech.MachineHum.carrier("energycube")
                     && !ru.death.chaosshard.tech.MachineHum.carrier("machine_pulverizer"), "провода и хранилища отсеяны");

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "grown=false": {"model": "chaosshard:zhilodrev_sprout"},
+    "grown=true": {"model": "chaosshard:zhilodrev_heart"}
+  }
+}

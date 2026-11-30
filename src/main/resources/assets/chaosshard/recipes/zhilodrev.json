@@ -1,0 +1,11 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "defiledlands"}],
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["EDE", "DSD", "EDE"],
+  "key": {
+    "E": {"item": "chaosshard:chaos_essence"},
+    "D": {"item": "defiledlands:dirt_defiled"},
+    "S": {"type": "forge:ore_dict", "ore": "treeSapling"}
+  },
+  "result": {"item": "chaosshard:zhilodrev"}
+}

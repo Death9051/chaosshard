@@ -29,6 +29,8 @@ public final class ModBlocks {
     public static Block DEFILED_FARMLAND;
     /** Сеть Живого Ядра: Корень (приём), Отросток (отдача), Кокон (запас). */
     public static Block CORE_ROOT, CORE_SPROUT, CORE_COCOON;
+    /** Жилодрев: Росток/Сердцевина, ствол и листва (у ствола и листвы нет предмета). */
+    public static Block ZHILODREV, ZHILODREV_LOG, ZHILODREV_LEAVES;
     /** Жук-переносчик: переносит предметы между инвентарями по каналу. */
     public static Block CARRIER_BEETLE;
     public static Block RITUAL_SPIRE;
@@ -98,6 +100,9 @@ public final class ModBlocks {
         CORE_SPROUT = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.SPROUT), "core_sprout");
         CORE_COCOON = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.COCOON), "core_cocoon");
         CARRIER_BEETLE = add(new ru.death.chaosshard.core.BlockCarrierBeetle(), "carrier_beetle");
+        ZHILODREV = add(new ru.death.chaosshard.core.BlockZhilodrev(), "zhilodrev");
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileZhilodrev.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "zhilodrev"));
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetRoot.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "core_root"));
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileNetSprout.class,
@@ -171,6 +176,14 @@ public final class ModBlocks {
         event.getRegistry().register(PULL_BEETLE);
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.ritual.TilePullBeetle.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "pull_beetle"));
+        ZHILODREV_LOG = new ru.death.chaosshard.core.BlockZhilodrevLog();
+        ZHILODREV_LOG.setRegistryName(Tags.MOD_ID, "zhilodrev_log");
+        ZHILODREV_LOG.setTranslationKey(Tags.MOD_ID + ".zhilodrev_log");
+        event.getRegistry().register(ZHILODREV_LOG);
+        ZHILODREV_LEAVES = new ru.death.chaosshard.core.BlockZhilodrevLeaves();
+        ZHILODREV_LEAVES.setRegistryName(Tags.MOD_ID, "zhilodrev_leaves");
+        ZHILODREV_LEAVES.setTranslationKey(Tags.MOD_ID + ".zhilodrev_leaves");
+        event.getRegistry().register(ZHILODREV_LEAVES);
         GRAVE = new ru.death.chaosshard.death.BlockGrave();
         GRAVE.setRegistryName(Tags.MOD_ID, "grave");
         GRAVE.setTranslationKey(Tags.MOD_ID + ".grave");

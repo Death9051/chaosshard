@@ -1,0 +1,4 @@
+{
+  "parent": "block/cube_column",
+  "textures": {"end": "chaosshard:blocks/zhilodrev_heart_top", "side": "chaosshard:blocks/zhilodrev_heart_side"}
+}

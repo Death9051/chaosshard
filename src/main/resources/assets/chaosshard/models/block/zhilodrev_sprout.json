@@ -1,0 +1,4 @@
+{
+  "parent": "block/cross",
+  "textures": {"cross": "chaosshard:blocks/zhilodrev_sprout"}
+}

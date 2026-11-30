@@ -43,6 +43,8 @@ public class CoreNet extends WorldSavedData {
         public final Map<String, Integer> cores = new LinkedHashMap<>();
         /** Коконы: место → ёмкость. */
         public final Map<String, Integer> cocoons = new LinkedHashMap<>();
+        /** Жилодревы: место Сердцевины → ёмкость от ствола. */
+        public final Map<String, Integer> trees = new LinkedHashMap<>();
         public final Map<String, Boolean> roots = new LinkedHashMap<>();
         public final Map<String, Boolean> sprouts = new LinkedHashMap<>();
         /** Жуки-переносчики: канал → (место → принимает ли). */
@@ -58,6 +60,9 @@ public class CoreNet extends WorldSavedData {
                 c += TileLair.CAPACITY[Math.max(1, Math.min(3, lv)) - 1];
             }
             for (int v : cocoons.values()) {
+                c += v;
+            }
+            for (int v : trees.values()) {
                 c += v;
             }
             return c;
@@ -174,6 +179,7 @@ public class CoreNet extends WorldSavedData {
             n.energy = t.getLong("Energy");
             readMap(t.getTagList("Cores", 10), n.cores);
             readMap(t.getTagList("Cocoons", 10), n.cocoons);
+            readMap(t.getTagList("Trees", 10), n.trees);
             for (String k : readKeys(t.getTagList("Roots", 8))) {
                 n.roots.put(k, true);
             }
@@ -233,6 +239,7 @@ public class CoreNet extends WorldSavedData {
             t.setLong("Energy", n.energy);
             t.setTag("Cores", writeMap(n.cores));
             t.setTag("Cocoons", writeMap(n.cocoons));
+            t.setTag("Trees", writeMap(n.trees));
             t.setTag("Roots", writeKeys(n.roots.keySet()));
             t.setTag("Sprouts", writeKeys(n.sprouts.keySet()));
             NBTTagList bl = new NBTTagList();
