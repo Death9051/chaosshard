@@ -35,11 +35,16 @@ Download https://piston-meta.mojang.com/v1/packages/832d95b9f40699d4961394dcf6cf
 > Task :createMcLauncherFiles
 
 > Task :downloadVanillaJars
-Download https://piston-data.mojang.com/v1/objects/886945bfb2b978778c3a0288fd7fab09d315b25f/server.jar
 Download https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar
+Download https://piston-data.mojang.com/v1/objects/886945bfb2b978778c3a0288fd7fab09d315b25f/server.jar
 
 > Task :compileMcLauncherJava
 > Task :processInjectedTagsResources NO-SOURCE
+> Task :injectedTagsClasses
+> Task :processMcLauncherResources NO-SOURCE
+> Task :mcLauncherClasses
+> Task :packageMcLauncher
+> Task :processTestResources NO-SOURCE
 > Task :mergeVanillaSidedJars
 
 > Task :deobfuscateMergedJarToSrg
@@ -52,15 +57,15 @@ Cleaning up generated debuginfo
 > Task :decompileSrgJar
 Didn't find cached decompiled jar, decompiling and saving to /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/1.0.342-3bcc7ff2caa3c44ef8a4ae34bd7503f35aae66fe83874c4549de26a264180930.jar
 Decompiling the srg jar with fernflower
-  Decompiling took 49875 ms
+  Decompiling took 67335 ms
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 170 ms
+  Stage 1 took 242 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 66 ms
+  Stage 2 took 87 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 3461 ms
+  Stage 3 took 4152 ms
 Fixup stage 4 - injecting package-info
   Injected 119 package-infos
   Stage 4 took 3 ms
@@ -88,9 +93,6 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :patchedMcClasses
 > Task :compileApiJava NO-SOURCE
 > Task :apiClasses UP-TO-DATE
-> Task :injectedTagsClasses
-> Task :processMcLauncherResources NO-SOURCE
-> Task :mcLauncherClasses
 
 > Task :compileJava
 Note: SpongePowered MIXIN Annotation Processor Version=0.8.7
@@ -102,209 +104,23 @@ Note: Writing searge output SRGs to /home/runner/work/chaosshard/chaosshard/buil
 Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
 Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
 Note: Writing searge output SRGs to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.srg
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3439: error: cannot find symbol
-            int got = tl.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(5000, false);
-                                          ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3442: error: cannot find symbol
-            ModBlocks.LAIR.harvestBlock(ow, me, lp, ow.getBlockState(lp), tl, net.minecraft.item.ItemStack.EMPTY);
-                                                                                 ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3473: error: cannot find symbol
-            int in = root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(300000, false);
-                                           ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3476: error: cannot find symbol
-            int out = sprout.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
-                                              ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3484: error: cannot find symbol
-            int fo = fs.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
-                                         ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3490: error: cannot find symbol
-            net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops = net.minecraft.util.NonNullList.create();
-                                                                                    ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3499: error: cannot find symbol
-            check(!net.awake() && root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(1000, false) == 0,
-                                                        ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3526: error: cannot find symbol
-            ca.setInventorySlotContents(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT, 10));
-                                                                               ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3528: error: cannot find symbol
-            rb.filter.setStackInSlot(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT));
-                                                                            ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3532: error: cannot find symbol
-                if (cb.getStackInSlot(i).getItem() == net.minecraft.init.Items.IRON_INGOT) iron += cb.getStackInSlot(i).getCount();
-                                                         ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3533: error: cannot find symbol
-                if (cb.getStackInSlot(i).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.DIRT)) dirt += cb.getStackInSlot(i).getCount();
-                                                         ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-11 errors
 
-> Task :compileJava FAILED
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :packagePatchedMc
+> Task :reobfJar
+> Task :shadowJar SKIPPED
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
 
 [Incubating] Problems report is available at: file:///home/runner/work/chaosshard/chaosshard/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Compilation failed; see the compiler output below.
-  Note: SpongePowered MIXIN Annotation Processor Version=0.8.7
-  11 errors
-
-* Try:
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
-	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
-	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-Note: SpongePowered MIXIN Annotation Processor Version=0.8.7
-Note: Supported obfuscation types: ObfuscationServiceMCP supports [searge,notch]
-Note: Loading searge mappings from /home/runner/.gradle/caches/minecraft/de/oceanlabs/mcp/mcp_stable/39/rfg_srgs/mcp-srg.srg
-Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
-Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
-Note: Writing searge output SRGs to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.srg
-Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
-Note: Writing refmap to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.chaosshard.refmap.json
-Note: Writing searge output SRGs to /home/runner/work/chaosshard/chaosshard/build/tmp/mixins/mixins.srg
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3439: error: cannot find symbol
-            int got = tl.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(5000, false);
-                                          ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3442: error: cannot find symbol
-            ModBlocks.LAIR.harvestBlock(ow, me, lp, ow.getBlockState(lp), tl, net.minecraft.item.ItemStack.EMPTY);
-                                                                                 ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3473: error: cannot find symbol
-            int in = root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(300000, false);
-                                           ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3476: error: cannot find symbol
-            int out = sprout.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
-                                              ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3484: error: cannot find symbol
-            int fo = fs.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).extractEnergy(50000, false);
-                                         ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3490: error: cannot find symbol
-            net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops = net.minecraft.util.NonNullList.create();
-                                                                                    ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3499: error: cannot find symbol
-            check(!net.awake() && root.getCapability(net.minecraftforge.energy.CapabilityEnergy.ENERGY, EnumFacing.UP).receiveEnergy(1000, false) == 0,
-                                                        ^
-  symbol:   variable minecraftforge
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3526: error: cannot find symbol
-            ca.setInventorySlotContents(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT, 10));
-                                                                               ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3528: error: cannot find symbol
-            rb.filter.setStackInSlot(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.IRON_INGOT));
-                                                                            ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3532: error: cannot find symbol
-                if (cb.getStackInSlot(i).getItem() == net.minecraft.init.Items.IRON_INGOT) iron += cb.getStackInSlot(i).getCount();
-                                                         ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-/home/runner/work/chaosshard/chaosshard/src/main/java/ru/death/chaosshard/debug/AutoTest.java:3533: error: cannot find symbol
-                if (cb.getStackInSlot(i).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.DIRT)) dirt += cb.getStackInSlot(i).getCount();
-                                                         ^
-  symbol:   variable minecraft
-  location: variable net of type ru.death.chaosshard.core.CoreNet.Net
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-11 errors
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
-	at org.gradle.api.internal.tasks.compile.daemon.CompilerWorkAction.execute(CompilerWorkAction.java:52)
-	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
-	at org.gradle.workers.internal.AbstractClassLoaderWorker$1.create(AbstractClassLoaderWorker.java:54)
-	at org.gradle.workers.internal.AbstractClassLoaderWorker$1.create(AbstractClassLoaderWorker.java:48)
-	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
-	at org.gradle.workers.internal.AbstractClassLoaderWorker.executeInClassLoader(AbstractClassLoaderWorker.java:48)
-	at org.gradle.workers.internal.FlatClassLoaderWorker.run(FlatClassLoaderWorker.java:32)
-	at org.gradle.workers.internal.FlatClassLoaderWorker.run(FlatClassLoaderWorker.java:22)
-	at org.gradle.workers.internal.WorkerDaemonServer.run(WorkerDaemonServer.java:109)
-	at org.gradle.workers.internal.WorkerDaemonServer.run(WorkerDaemonServer.java:78)
-	at org.gradle.process.internal.worker.request.WorkerAction.lambda$run$1(WorkerAction.java:150)
-	at org.gradle.process.internal.worker.child.WorkerLogEventListener.withWorkerLoggingProtocol(WorkerLogEventListener.java:41)
-	at org.gradle.process.internal.worker.request.WorkerAction.lambda$run$0(WorkerAction.java:150)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.process.internal.worker.request.WorkerAction.run(WorkerAction.java:142)
-	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
-	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
-	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
-	at org.gradle.internal.remote.internal.hub.MessageHubBackedObjectConnection$DispatchWrapper.dispatch(MessageHubBackedObjectConnection.java:183)
-	at org.gradle.internal.remote.internal.hub.MessageHubBackedObjectConnection$DispatchWrapper.dispatch(MessageHubBackedObjectConnection.java:165)
-	at org.gradle.internal.remote.internal.hub.MessageHub$Handler.run(MessageHub.java:414)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -312,5 +128,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 2m 19s
-19 actionable tasks: 19 executed
+BUILD SUCCESSFUL in 2m 59s
+24 actionable tasks: 24 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
