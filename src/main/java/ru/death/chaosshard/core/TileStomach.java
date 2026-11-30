@@ -28,6 +28,11 @@ public class TileStomach extends TileEntity implements ITickable {
         }
 
         @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return Stomachs.value(stack) > 0 ? super.insertItem(slot, stack, simulate) : stack;
+        }
+
+        @Override
         protected void onContentsChanged(int slot) {
             markDirty();
         }
