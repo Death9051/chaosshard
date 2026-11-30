@@ -3764,8 +3764,16 @@ public final class AutoTest {
             ow.spawnEntity(wolf);
             float foeHp = foe.getHealth(), wolfHp = wolf.getHealth();
             cn.energy = 0;
+            // Ядро 1-го уровня держит 100 000: разряд отдаёт сколько влезло, остальное ждёт места
+            ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
+            ss.discharge();
+            check(cn.energy == cn.capacity() && ss.charge() == ru.death.chaosshard.core.EntitySparkSheep.max() - cn.capacity(),
+                    "сеть мала: отдал " + cn.energy + ", в руне ждёт " + ss.charge());
+            cn.cocoons.put("test@sheep", 1000000);
+            cn.energy = 0;
             ss.setCharge(ru.death.chaosshard.core.EntitySparkSheep.max());
             boolean blast = ss.discharge();
+            cn.cocoons.remove("test@sheep");
             check(blast && cn.energy == ru.death.chaosshard.core.EntitySparkSheep.max() && ss.charge() == 0,
                     "разряд отдал в сеть " + cn.energy + " FE, в руне осталось " + ss.charge());
             check(foe.getHealth() < foeHp && wolf.getHealth() == wolfHp, "разряд ударил зомби (" + foe.getHealth() + "), волка не тронул");
