@@ -119,7 +119,7 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
     }
 
     @Override
-    protected void setScaleForAge(boolean child) {
+    public void setScaleForAge(boolean child) {
         applySize();
     }
 
