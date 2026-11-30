@@ -66,7 +66,7 @@ img.save(f'{OUT}/spark_sheep_fur.png')
 print('ok')
 
 # наросты: 32x32, слева сверху кость/хитин, слева снизу светящиеся гнойники
-BONE = [hx(c) for c in ('3a2c33', '4e3c44', '62505a', '7a6670')]
+BONE = [hx(c) for c in ('b8a898', 'cbbca9', 'ddd0bf', '9c8a7a')]
 GLOW = [hx(c) for c in ('e6a0ff', 'f2c8ff', 'c06af5')]
 img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
 p = img.load()
