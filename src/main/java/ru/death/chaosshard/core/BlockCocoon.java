@@ -12,7 +12,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Кокон в виде брюшка-мешка: хитиновые рёбра, между ними прозрачная мембрана, внутри тёмная масса.
+ * Кокон: небольшой округлый мешок с хитиновым ободом, мембрана как чуть мутное стекло, внутри пульсирует ядро.
  * Чем полнее сеть, тем ярче мембрана и сильнее свет (FILL 0..4, Кокон обновляет сам раз в пару секунд).
  */
 public class BlockCocoon extends BlockNetNode {
@@ -49,6 +49,14 @@ public class BlockCocoon extends BlockNetNode {
         return state.getBlock() == this ? 2 + state.getValue(FILL) * 3 : 0;
     }
 
+    private static final net.minecraft.util.math.AxisAlignedBB BOX =
+            new net.minecraft.util.math.AxisAlignedBB(2.8 / 16, 0, 2.8 / 16, 13.2 / 16, 12.0 / 16, 13.2 / 16);
+
+    @Override
+    public net.minecraft.util.math.AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+        return BOX;
+    }
+
     @Override
     public boolean isOpaqueCube(IBlockState state) {
         return false;
@@ -61,7 +69,7 @@ public class BlockCocoon extends BlockNetNode {
 
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
-        return face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+        return BlockFaceShape.UNDEFINED;
     }
 
     @SideOnly(Side.CLIENT)
