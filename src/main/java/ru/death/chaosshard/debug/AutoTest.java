@@ -3598,16 +3598,17 @@ public final class AutoTest {
             java.util.List<net.minecraft.item.ItemStack> bowl = new java.util.ArrayList<>();
             bowl.add(new net.minecraft.item.ItemStack(ru.death.chaosshard.init.ModItems.CHAOS_ESSENCE));
             bowl.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.STONE_AXE));
-            bowl.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 20, 15));
+            bowl.add(new net.minecraft.item.ItemStack(Blocks.BONE_BLOCK, 3));
             ru.death.chaosshard.ritual.Ritual found = ru.death.chaosshard.ritual.Ritual.find(bowl);
             int flex = found == null ? 0 : found.flexAmount(bowl);
-            check(found == ru.death.chaosshard.ritual.Ritual.CLEARING && flex == 20
-                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(flex) == 44, "20 костной муки: Расчистка на 44 блока");
-            bowl.set(2, new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 70, 15));
-            check(ru.death.chaosshard.ritual.Ritual.find(bowl) == null, "больше 64 муки уже лишнее в Чаше");
-            bowl.set(2, new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 8, 15));
+            check(found == ru.death.chaosshard.ritual.Ritual.CLEARING && flex == 3
+                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(flex) == 64, "3 костных блока: Расчистка на 64 блока");
+            bowl.set(2, new net.minecraft.item.ItemStack(Blocks.BONE_BLOCK, 9));
+            check(ru.death.chaosshard.ritual.Ritual.find(bowl) == null, "девятый костный блок уже лишний в Чаше");
+            bowl.set(2, new net.minecraft.item.ItemStack(Blocks.BONE_BLOCK, 1));
             check(ru.death.chaosshard.ritual.Ritual.find(bowl) == ru.death.chaosshard.ritual.Ritual.CLEARING
-                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(8) == 32, "8 муки: самый малый круг, 32 блока");
+                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(1) == 32
+                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(8) == 144, "1 блок: 32, 8 блоков: 144");
             net.minecraft.item.ItemStack sph = ru.death.chaosshard.ritual.ItemRitualSphere.clearing(40);
             check(ru.death.chaosshard.ritual.ItemRitualSphere.radius(sph) == 40 && ru.death.chaosshard.ritual.Ritual.sphere(sph.getMetadata())
                     == ru.death.chaosshard.ritual.Ritual.CLEARING, "сфера помнит радиус");

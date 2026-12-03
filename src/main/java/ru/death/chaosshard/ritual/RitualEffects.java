@@ -25,9 +25,9 @@ public final class RitualEffects {
 
     public static final int GROWTH_RADIUS = 8, WARD_RADIUS = 32, STORM_RADIUS = 24, ANCHOR_REACH = 48;
 
-    /** Радиус Расчистки по числу костной муки в Чаше: 24 + штук, не меньше 32 и не больше 88. */
-    public static int clearingRadius(int boneMeal) {
-        return Math.max(32, Math.min(88, 24 + boneMeal));
+    /** Радиус Расчистки по числу костных блоков в Чаше: 1 — 32 блока, каждый следующий +16, до 8 блоков (144). */
+    public static int clearingRadius(int boneBlocks) {
+        return 32 + 16 * (Math.max(1, Math.min(8, boneBlocks)) - 1);
     }
 
     /** Один тик длительного ритуала в точке pos. */

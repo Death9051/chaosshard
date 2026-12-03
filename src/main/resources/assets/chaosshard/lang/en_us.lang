@@ -2473,8 +2473,8 @@ chaosshard.magic.altar.short=Higher ritual: how to use the Altar
 
 # Clearing
 chaosshard.ritual.clearing=Clearing
-chaosshard.ritual.clearing.desc=Sphere. Where it is broken, trees, bushes, grass, flowers and vines go away. The more bone meal in the Bowl, the wider the circle: 24 blocks plus one per piece, from 32 to 88. Building logs, crops and my living things are left alone. Wood and everything the leaves drop lands where it was used.
-chaosshard.note.ritual.clearing=More meal,\nwider glade.
+chaosshard.ritual.clearing.desc=Sphere. Where it is broken, trees, bushes, grass, flowers and vines go away. The more bone blocks in the Bowl, the wider the circle: one gives 32 blocks, each next one 16 more, up to 8 blocks and 144. Building logs, crops and my living things are left alone. Wood and everything the leaves drop lands where it was used.
+chaosshard.note.ritual.clearing=More bones,\nwider glade.
 chaosshard.ritual.clearing.start=Clearing begins: a circle of %s blocks.
 chaosshard.ritual.clearing.radius=Radius: %s blocks
 item.chaosshard.ritual_sphere.clearing.name=Sphere of Clearing

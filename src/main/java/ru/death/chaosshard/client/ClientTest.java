@@ -808,7 +808,7 @@ public class ClientTest {
                 step++;
                 return;
             case 83:
-                // Гримуар: подвкладка «Земля» у ритуалов, страница Расчистки (костной муки «8–64×»)
+                // Гримуар: подвкладка «Земля» у ритуалов, страница Расчистки (костных блоков «1–8×»)
                 magic(1);
                 ru.death.chaosshard.client.magic.GuiGrimoireMagic.testState(1,
                         ru.death.chaosshard.client.magic.GuiGrimoireMagic.shownRitualIndex(ru.death.chaosshard.ritual.Ritual.CLEARING), 0);

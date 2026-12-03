@@ -24,9 +24,9 @@ public enum Ritual {
     STORM(1, 20 * 30, offer("chaosshard:chaos_essence", 0, 2), offer("minecraft:gunpowder", 0, 2)),
     /**
      * Расчистка, сфера: деревья, кусты, трава и цветы вокруг места удара уходят, древесина и что упало с листвы
-     * остаются добычей. Радиус = 24 + число костной муки (8–64, то есть 32–88 блоков).
+     * остаются добычей. Радиус по костным блокам: 1 блок — 32, каждый следующий +16 (до 8 блоков, 144).
      */
-    CLEARING(1, 0, offer("chaosshard:chaos_essence", 0, 1), offer("minecraft:stone_axe", 0, 1), offer("minecraft:dye", 15, 8, 64)),
+    CLEARING(1, 0, offer("chaosshard:chaos_essence", 0, 1), offer("minecraft:stone_axe", 0, 1), offer("minecraft:bone_block", 0, 1, 8)),
     /** Порыв Скверны: ближайший Якорь (до 48 блоков) разом оскверняет округу. */
     CORRUPTION(2, 0, offer("chaosshard:chaos_essence", 0, 4), offer("chaosshard:world_shard", 0, 1)),
     /** Призыв: Хаск — слуга из песчаного мертвеца. */
