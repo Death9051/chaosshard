@@ -45,7 +45,7 @@ for f in range(FRAMES):
         for x in range(16):
             d = math.hypot(x - 7.5, y - 7.5) / 10.6
             k = max(0.0, 1 - d) * (0.55 + 0.45 * beat)
-            c = lerp(hx('3a0f52'), hx('ffd0ff'), min(1, k * 1.2))
+            c = lerp(hx('3a0f52'), hx('d888ff'), min(1, k * 1.1))
             if rnd.random() < 0.05:
                 c = lerp(c, hx('ffffff'), 0.3)
             img.putpixel((x, y + f * 16), c + (255,))
@@ -75,10 +75,10 @@ for lv in range(5):
             for x in range(16):
                 if (x, y) in veins:
                     c = lerp(VEIN_DIM, VEIN_BRIGHT, min(1, 0.15 + glow))
-                    a = 70 + int(90 * k)
+                    a = 60 + int(150 * k)
                 else:
                     c = lerp(DIM, BRIGHT, glow * 0.85)
-                    a = 22 + int(30 * k) + int(6 * breath * k) + rnd.randint(0, 8)   # мутное стекло
+                    a = 20 + int(85 * k) + int(12 * breath * k) + rnd.randint(0, 8)   # мутное стекло, полнее — гуще свет
                 img.putpixel((x, y + f * 16), c + (a,))
     img.save(f'{OUT}/core_cocoon_membrane_{lv}.png')
     with open(f'{OUT}/core_cocoon_membrane_{lv}.png.mcmeta', 'w') as fh:
