@@ -1,0 +1,11 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "evilcraft"}],
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BEB", "BCB", "BBB"],
+  "key": {
+    "B": {"item": "evilcraft:dark_blood_brick"},
+    "E": {"item": "chaosshard:chaos_essence"},
+    "C": {"item": "minecraft:cauldron"}
+  },
+  "result": {"item": "chaosshard:blood_drain"}
+}

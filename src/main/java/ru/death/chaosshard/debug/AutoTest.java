@@ -1008,6 +1008,43 @@ public final class AutoTest {
             ru.death.chaosshard.anchor.AnchorSpecs.toggleField(t);
             check(!t.fieldOff, "поле снова работает");
         });
+        step("Жатва: Кровосток собирает кровь мобов поля и сливает её в Сангвинарный пьедестал", () -> {
+            TileAnchor t = specT(specA[0]);
+            if (t == null) return;
+            if (ru.death.chaosshard.anchor.BloodDrains.blood() == null) {
+                check(true, "нет EvilCraft: Кровосток не проверяется");
+                return;
+            }
+            check(net.minecraftforge.fml.common.registry.ForgeRegistries.RECIPES.containsKey(new net.minecraft.util.ResourceLocation("chaosshard", "blood_drain")),
+                    "рецепт Кровостока есть (из тёмных кровавых кирпичей)");
+            BlockPos dp = specA[0].add(3, 3, 3);
+            ow.setBlockState(dp, ModBlocks.BLOOD_DRAIN.getDefaultState(), 3);
+            ru.death.chaosshard.anchor.TileBloodDrain d = (ru.death.chaosshard.anchor.TileBloodDrain) ow.getTileEntity(dp);
+            d.update();
+            check(ru.death.chaosshard.anchor.BloodDrains.of(t).contains(d), "Кровосток на земле Якоря Жатвы");
+            net.minecraft.entity.EntityLiving m = null;
+            for (int i = 0; i < 20 && m == null; i++) m = ru.death.chaosshard.anchor.AnchorSpecs.spawnField(t, ow);
+            if (m == null) { check(false, "моб на поле не пришёл"); return; }
+            m.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(me), 1000F);
+            check(d.amount() == Math.min(d.capacity(), ru.death.chaosshard.anchor.BloodDrains.bloodOf(m)) && d.amount() > 0,
+                    "кровь моба стекла в Кровосток: " + d.amount() + " мВ (" + m.getName() + ", здоровье " + m.getMaxHealth() + ")");
+            net.minecraft.block.Block ped = net.minecraft.block.Block.getBlockFromName("evilcraft:sanguinary_pedestal");
+            check(ped != null, "Сангвинарный пьедестал есть в сборке");
+            if (ped == null) return;
+            ow.setBlockState(dp.up(), ped.getDefaultState(), 3);
+            int had = d.amount();
+            int moved = d.push();
+            net.minecraft.tileentity.TileEntity pt = ow.getTileEntity(dp.up());
+            net.minecraftforge.fluids.capability.IFluidHandler ph = pt == null ? null
+                    : pt.getCapability(net.minecraftforge.fluids.capability.CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, EnumFacing.DOWN);
+            int inPed = 0;
+            if (ph != null) for (net.minecraftforge.fluids.capability.IFluidTankProperties tp : ph.getTankProperties()) {
+                if (tp.getContents() != null) inPed += tp.getContents().amount;
+            }
+            check(moved > 0 && inPed == moved && d.amount() == had - moved, "кровь ушла в пьедестал: " + moved + " мВ, в пьедестале " + inPed);
+            ow.setBlockToAir(dp.up());
+            ow.setBlockToAir(dp);
+        });
         step("Гнездо: твари у колонны вне лимита свиты", () -> {
             TileAnchor t = respec(specA[0], ru.death.chaosshard.anchor.AnchorSpec.NEST, 3);
             if (t == null) return;

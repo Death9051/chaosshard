@@ -33,6 +33,8 @@ public final class ModBlocks {
     public static Block ZHILODREV, ZHILODREV_LOG, ZHILODREV_LEAVES;
     /** Желудок (переваривает органику в жижу, подкармливает рост) и Целебный бутон (лечит своих). */
     public static Block STOMACH, HEAL_BUD;
+    /** Кровосток: расширение Якоря Жатвы, сливает кровь мобов поля в пьедесталы. */
+    public static Block BLOOD_DRAIN;
     /** Жук-переносчик: переносит предметы между инвентарями по каналу. */
     public static Block CARRIER_BEETLE;
     public static Block RITUAL_SPIRE;
@@ -104,6 +106,9 @@ public final class ModBlocks {
         CARRIER_BEETLE = add(new ru.death.chaosshard.core.BlockCarrierBeetle(), "carrier_beetle");
         ZHILODREV = add(new ru.death.chaosshard.core.BlockZhilodrev(), "zhilodrev");
         STOMACH = add(new ru.death.chaosshard.core.BlockStomach(), "stomach");
+        BLOOD_DRAIN = add(new ru.death.chaosshard.anchor.BlockBloodDrain(), "blood_drain");
+        net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.anchor.TileBloodDrain.class,
+                new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "blood_drain"));
         HEAL_BUD = add(new ru.death.chaosshard.core.BlockHealBud(), "heal_bud");
         net.minecraftforge.fml.common.registry.GameRegistry.registerTileEntity(ru.death.chaosshard.core.TileStomach.class,
                 new net.minecraft.util.ResourceLocation(Tags.MOD_ID, "stomach"));

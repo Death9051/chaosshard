@@ -49,6 +49,10 @@ public final class ChaosConfig {
     @Config.LangKey("chaosshard.config.anchor")
     public static final AnchorCfg anchor = new AnchorCfg();
 
+    public static float anchorBlood() {
+        return anchor.bloodPerHealth;
+    }
+
     @Config.Comment("Техника: Скверный генератор, Индукция Сердца, гул машин у Якоря")
     @Config.LangKey("chaosshard.config.tech")
     public static final TechCfg tech = new TechCfg();
@@ -565,6 +569,14 @@ public final class ChaosConfig {
     }
 
     public static final class AnchorCfg {
+        @Config.Comment("Кровосток: сколько крови (мВ) даёт моб поля Жатвы за единицу своего здоровья")
+        @Config.RangeInt(min = 0, max = 10000)
+        public int bloodPerHealth = 25;
+
+        @Config.Comment("Кровосток: сколько крови помещается в нём самом, мВ")
+        @Config.RangeInt(min = 100, max = 10000000)
+        public int bloodCapacity = 10000;
+
         @Config.Comment("Уровень Нити, нужный, чтобы вбить Якорь")
         public int threadLevel = 2;
 

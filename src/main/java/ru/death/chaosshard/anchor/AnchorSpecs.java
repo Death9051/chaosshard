@@ -673,6 +673,7 @@ public final class AnchorSpecs {
         if (e.getEntityData().hasKey(TAG_FIELD)) {
             TileAnchor a = AnchorClusters.at(e.world, BlockPos.fromLong(e.getEntityData().getLong(TAG_FIELD)));
             if (a != null && a.getSpec() == AnchorSpec.HARVEST) {
+                BloodDrains.feed(a, e);
                 event.getDrops().removeIf(it -> {
                     ItemStack rest = insert(a, it.getItem(), AnchorSpec.HARVEST.storage);
                     if (rest.isEmpty()) {
