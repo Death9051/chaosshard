@@ -3650,7 +3650,7 @@ public final class AutoTest {
             check(ru.death.chaosshard.ritual.ItemRitualSphere.radius(sph) == 40 && ru.death.chaosshard.ritual.Ritual.sphere(sph.getMetadata())
                     == ru.death.chaosshard.ritual.Ritual.CLEARING, "сфера помнит радиус");
             // поляна: дерево, «дом» из брёвен, трава, пшеница
-            BlockPos o = new BlockPos(base.getX() - 300, 140, base.getZ() + 160);
+            BlockPos o = new BlockPos(base.getX() - 300, 230, base.getZ() + 160);   // выше любых гор: в круг не попадёт чужой лес
             for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
                 ow.setBlockState(o.add(dx, -1, dz), Blocks.GRASS.getDefaultState(), 2);
                 for (int dy = 0; dy < 12; dy++) ow.setBlockToAir(o.add(dx, dy, dz));
