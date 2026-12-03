@@ -104,9 +104,9 @@ public class GuiGrimoireMagic extends GuiScreen {
     /** Подвкладка ритуала. */
     public static int groupOf(Ritual r) {
         switch (r) {
-            case WARD: case CORRUPTION: case GREAT_SURGE: case ANCHOR_RESHAPE: case ANCHOR_ALPHA: case HOLY_DEFILE:
+            case WARD: case CORRUPTION: case GREAT_SURGE: case ANCHOR_RESHAPE: case ANCHOR_ALPHA: case HOLY_DEFILE: case CLEARING:
                 return 1;
-            case STORM: case SUMMON: case BLOOD_MOON: case CHALLENGE: case FALLEN_FEATHER:
+            case STORM: case BLOOD_MOON: case CHALLENGE: case FALLEN_FEATHER:
                 return 2;
             case OMEN_KAEL: case OMEN_IRENA: case OMEN_VELMOR: case OMEN_LIAN: case OMEN_ELIS: case OMEN_CROWN:
                 return 3;
@@ -1088,7 +1088,9 @@ public class GuiGrimoireMagic extends GuiScreen {
             RenderHelper.disableStandardItemLighting();
             String hs = I18n.format("chaosshard.magic.have", have);
             int hw = font.getStringWidth(hs);
-            String name = font.trimStringToWidth(s.getCount() + "× " + s.getDisplayName(), pw - hw - 26);
+            int most = r.offeringMax(i);
+            String amount = most > s.getCount() ? s.getCount() + "–" + most : String.valueOf(s.getCount());
+            String name = font.trimStringToWidth(amount + "× " + s.getDisplayName(), pw - hw - 26);
             font.drawString(name, x + 20, y + 4, BookArt.INK, false);
             font.drawString(hs, x + pw - hw, y + 4, ok ? BookArt.GOOD : BookArt.BAD, false);
             Gui.drawRect(x + 20, y + 16, x + pw, y + 17, 0x407A6894);
@@ -1144,7 +1146,7 @@ public class GuiGrimoireMagic extends GuiScreen {
             case SKY: return new ItemStack(net.minecraft.init.Items.WATER_BUCKET);
             case WARD: return new ItemStack(net.minecraft.init.Items.SHIELD);
             case STORM: return new ItemStack(net.minecraft.init.Items.BLAZE_ROD);
-            case SUMMON: return new ItemStack(net.minecraft.init.Items.ROTTEN_FLESH);
+            case CLEARING: return new ItemStack(net.minecraft.init.Items.STONE_AXE);
             case CORRUPTION: return new ItemStack(ModBlocks.CHAOS_ANCHOR);
             case DUSK: return new ItemStack(net.minecraft.init.Items.CLOCK);
             case BREED: return new ItemStack(net.minecraft.init.Items.WHEAT);

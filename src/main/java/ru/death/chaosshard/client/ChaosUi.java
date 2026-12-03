@@ -75,7 +75,7 @@ public final class ChaosUi {
     public static final int BIG_RITUAL_HOWTO = 18;
 
     /** Порядок значков ритуалов в атласе с 19 (docs/sprites/znachki.py). */
-    private static final String[] RITUAL_ORDER = {"GROWTH", "SKY", "WARD", "STORM", "SUMMON", "CORRUPTION", "DUSK", "BREED", "PULL",
+    private static final String[] RITUAL_ORDER = {"GROWTH", "SKY", "WARD", "STORM", "CLEARING", "CORRUPTION", "DUSK", "BREED", "PULL",
             "SIGHT", "RECALL", "BLOOD_MOON", "GREAT_SURGE", "CHALLENGE", "OMEN_KAEL", "OMEN_IRENA", "OMEN_VELMOR", "OMEN_LIAN", "OMEN_ELIS",
             "HOLY_DEFILE", "FALLEN_FEATHER", "SCENT", "OMEN_CROWN", "SPELL_RESET", "MATERIAL_TEMPER", "ANCHOR_RESHAPE", "ANCHOR_ALPHA",
             "RECLAIM"};

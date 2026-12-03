@@ -22,8 +22,11 @@ public enum Ritual {
     WARD(1, 24000, offer("chaosshard:chaos_essence", 0, 2), offer("minecraft:iron_ingot", 0, 2)),
     /** Буря Хаоса: 30 секунд молнии бьют по враждебным тварям вокруг. */
     STORM(1, 20 * 30, offer("chaosshard:chaos_essence", 0, 2), offer("minecraft:gunpowder", 0, 2)),
-    /** Зов тварей: через миг появляются три враждебные твари — ради добычи. */
-    SUMMON(1, 0, offer("chaosshard:chaos_essence", 0, 1), offer("minecraft:rotten_flesh", 0, 4), offer("minecraft:bone", 0, 2)),
+    /**
+     * Расчистка, сфера: деревья, кусты, трава и цветы вокруг места удара уходят, древесина и что упало с листвы
+     * остаются добычей. Радиус = 24 + число костной муки (8–64, то есть 32–88 блоков).
+     */
+    CLEARING(1, 0, offer("chaosshard:chaos_essence", 0, 1), offer("minecraft:stone_axe", 0, 1), offer("minecraft:dye", 15, 8, 64)),
     /** Порыв Скверны: ближайший Якорь (до 48 блоков) разом оскверняет округу. */
     CORRUPTION(2, 0, offer("chaosshard:chaos_essence", 0, 4), offer("chaosshard:world_shard", 0, 1)),
     /** Призыв: Хаск — слуга из песчаного мертвеца. */
@@ -161,7 +164,8 @@ public enum Ritual {
     /** Ритуалы с эффектом на месте: запечатываются в сферу, которую ставят, где нужно. */
     public static final Ritual[] SPHERES = {GROWTH, WARD, STORM, CORRUPTION, PULL,
             DUSK, BREED, SIGHT, RECALL, BLOOD_MOON, GREAT_SURGE,
-            OMEN_KAEL, OMEN_IRENA, OMEN_VELMOR, OMEN_LIAN, OMEN_ELIS, HOLY_DEFILE, FALLEN_FEATHER, SCENT, OMEN_CROWN, SPELL_RESET, MATERIAL_TEMPER, ANCHOR_RESHAPE, ANCHOR_ALPHA, RECLAIM};
+            OMEN_KAEL, OMEN_IRENA, OMEN_VELMOR, OMEN_LIAN, OMEN_ELIS, HOLY_DEFILE, FALLEN_FEATHER, SCENT, OMEN_CROWN, SPELL_RESET, MATERIAL_TEMPER, ANCHOR_RESHAPE, ANCHOR_ALPHA, RECLAIM,
+            CLEARING};
 
     /** Номер сферы (метаданные предмета) или -1. */
     public int sphereIndex() {
@@ -229,6 +233,27 @@ public enum Ritual {
         return offerings[i].count;
     }
 
+    /** Сколько i-го подношения можно положить сверх нужного (больше — сильнее ритуал); обычно столько же, сколько нужно. */
+    public int offeringMax(int i) {
+        return offerings[i].max;
+    }
+
+    /** Сколько в наборе положено «гибкого» подношения (того, у которого max больше count); 0 — такого нет. */
+    public int flexAmount(List<ItemStack> contents) {
+        for (int i = 0; i < offerings.length; i++) {
+            if (offerings[i].max > offerings[i].count) {
+                int n = 0;
+                for (ItemStack s : contents) {
+                    if (offeringMatches(i, s)) {
+                        n += s.getCount();
+                    }
+                }
+                return Math.min(n, offerings[i].max);
+            }
+        }
+        return 0;
+    }
+
     /** Подходит ли стопка как i-е подношение (вариант -1 — любой). */
     public boolean offeringMatches(int i, ItemStack s) {
         Offering o = offerings[i];
@@ -244,12 +269,13 @@ public enum Ritual {
             }
         }
         for (Offering o : offerings) {
-            int need = o.count;
+            int need = o.count, room = o.max;
             for (ItemStack s : left) {
-                if (need > 0 && s.getItem() == o.item.get() && (o.meta < 0 || s.getMetadata() == o.meta)) {
-                    int take = Math.min(need, s.getCount());
+                if (room > 0 && s.getItem() == o.item.get() && (o.meta < 0 || s.getMetadata() == o.meta)) {
+                    int take = Math.min(room, s.getCount());
                     s.shrink(take);
                     need -= take;
+                    room -= take;
                 }
             }
             if (need > 0) {
@@ -284,20 +310,28 @@ public enum Ritual {
         final java.util.function.Supplier<Item> item;
         final int meta;
         final int count;
+        /** Сколько можно положить (не меньше count). */
+        final int max;
 
-        Offering(java.util.function.Supplier<Item> item, int meta, int count) {
+        Offering(java.util.function.Supplier<Item> item, int meta, int count, int max) {
             this.item = item;
             this.meta = meta;
             this.count = count;
+            this.max = Math.max(count, max);
         }
     }
 
     /** Предметы ищутся по имени при использовании: enum может загрузиться раньше реестра предметов. */
     private static Offering offer(String id, int meta, int count) {
+        return offer(id, meta, count, count);
+    }
+
+    /** Подношение, которого можно положить от count до max. */
+    private static Offering offer(String id, int meta, int count, int max) {
         return new Offering(() -> {
             Item item = Item.getByNameOrId(id);
             return item == null ? Items.AIR : item;
-        }, meta, count);
+        }, meta, count, max);
     }
 
     @SuppressWarnings("unused")

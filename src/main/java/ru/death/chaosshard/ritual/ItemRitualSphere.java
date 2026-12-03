@@ -52,6 +52,21 @@ public class ItemRitualSphere extends Item {
         return s;
     }
 
+    public static final String RADIUS = "Radius";
+
+    /** Сфера Расчистки на заданный радиус. */
+    public static ItemStack clearing(int radius) {
+        ItemStack s = of(Ritual.CLEARING, 0);
+        NBTTagCompound t = new NBTTagCompound();
+        t.setInteger(RADIUS, radius);
+        s.setTagCompound(t);
+        return s;
+    }
+
+    public static int radius(ItemStack s) {
+        return s.hasTagCompound() && s.getTagCompound().hasKey(RADIUS) ? s.getTagCompound().getInteger(RADIUS) : RitualEffects.clearingRadius(0);
+    }
+
     public static int ticks(ItemStack s) {
         Ritual r = Ritual.sphere(s.getMetadata());
         return s.hasTagCompound() && s.getTagCompound().hasKey(TICKS) ? s.getTagCompound().getInteger(TICKS) : r.duration;
@@ -81,7 +96,9 @@ public class ItemRitualSphere extends Item {
         }
         if (r.duration <= 0) {
             // мгновенная сфера: действует там, где применили; не вышло — не тратится
-            if (!(player instanceof EntityPlayerMP) || !RitualEffects.use((EntityPlayerMP) player, world, pos, r)) {
+            boolean ok = r == Ritual.CLEARING ? player instanceof EntityPlayerMP && Clearing.start((EntityPlayerMP) player, world, pos, radius(stack))
+                    : player instanceof EntityPlayerMP && RitualEffects.use((EntityPlayerMP) player, world, pos, r);
+            if (!ok) {
                 return EnumActionResult.FAIL;
             }
             ((WorldServer) world).spawnParticle(EnumParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
@@ -145,6 +162,9 @@ public class ItemRitualSphere extends Item {
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         Ritual r = Ritual.sphere(stack.getMetadata());
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted(r.key() + ".desc"));
+        if (r == Ritual.CLEARING) {
+            tooltip.add(TextFormatting.GREEN + I18n.translateToLocalFormatted("chaosshard.ritual.clearing.radius", radius(stack)));
+        }
         if (r.endless()) {
             tooltip.add(TextFormatting.LIGHT_PURPLE + I18n.translateToLocal("chaosshard.ritual.sphere.endless"));
             tooltip.add(TextFormatting.DARK_GRAY + I18n.translateToLocal("chaosshard.ritual.sphere.hint"));

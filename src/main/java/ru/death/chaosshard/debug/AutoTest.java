@@ -3594,6 +3594,61 @@ public final class AutoTest {
             }
             check(tagged, "детёныши разделившегося слизня помечены полем: " + kids.size());
         });
+        step("Расчистка: сфера по числу костной муки, деревья и трава уходят, постройки и посевы остаются", () -> {
+            java.util.List<net.minecraft.item.ItemStack> bowl = new java.util.ArrayList<>();
+            bowl.add(new net.minecraft.item.ItemStack(ru.death.chaosshard.init.ModItems.CHAOS_ESSENCE));
+            bowl.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.STONE_AXE));
+            bowl.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 20, 15));
+            ru.death.chaosshard.ritual.Ritual found = ru.death.chaosshard.ritual.Ritual.find(bowl);
+            int flex = found == null ? 0 : found.flexAmount(bowl);
+            check(found == ru.death.chaosshard.ritual.Ritual.CLEARING && flex == 20
+                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(flex) == 44, "20 костной муки: Расчистка на 44 блока");
+            bowl.set(2, new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 70, 15));
+            check(ru.death.chaosshard.ritual.Ritual.find(bowl) == null, "больше 64 муки уже лишнее в Чаше");
+            bowl.set(2, new net.minecraft.item.ItemStack(net.minecraft.init.Items.DYE, 8, 15));
+            check(ru.death.chaosshard.ritual.Ritual.find(bowl) == ru.death.chaosshard.ritual.Ritual.CLEARING
+                    && ru.death.chaosshard.ritual.RitualEffects.clearingRadius(8) == 32, "8 муки: самый малый круг, 32 блока");
+            net.minecraft.item.ItemStack sph = ru.death.chaosshard.ritual.ItemRitualSphere.clearing(40);
+            check(ru.death.chaosshard.ritual.ItemRitualSphere.radius(sph) == 40 && ru.death.chaosshard.ritual.Ritual.sphere(sph.getMetadata())
+                    == ru.death.chaosshard.ritual.Ritual.CLEARING, "сфера помнит радиус");
+            // поляна: дерево, «дом» из брёвен, трава, пшеница
+            BlockPos o = new BlockPos(base.getX() - 300, 140, base.getZ() + 160);
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                ow.setBlockState(o.add(dx, -1, dz), Blocks.GRASS.getDefaultState(), 2);
+                for (int dy = 0; dy < 12; dy++) ow.setBlockToAir(o.add(dx, dy, dz));
+            }
+            BlockPos tree = o.add(5, 0, 0);
+            for (int dy = 0; dy < 5; dy++) ow.setBlockState(tree.up(dy), Blocks.LOG.getDefaultState(), 2);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = 3; dy <= 6; dy++) {
+                BlockPos q = tree.add(dx, dy, dz);
+                if (ow.isAirBlock(q)) ow.setBlockState(q, Blocks.LEAVES.getDefaultState(), 2);
+            }
+            BlockPos house = o.add(-6, 0, 0);
+            for (int dy = 0; dy < 3; dy++) ow.setBlockState(house.up(dy), Blocks.LOG.getDefaultState(), 2);
+            ow.setBlockState(o.add(0, 0, 4), Blocks.TALLGRASS.getDefaultState().withProperty(net.minecraft.block.BlockTallGrass.TYPE,
+                    net.minecraft.block.BlockTallGrass.EnumType.GRASS), 2);
+            ow.setBlockState(o.add(0, 0, 6), Blocks.RED_FLOWER.getDefaultState(), 2);
+            ow.setBlockState(o.add(0, -1, -4), Blocks.FARMLAND.getDefaultState(), 2);
+            ow.setBlockState(o.add(0, 0, -4), Blocks.WHEAT.getDefaultState(), 2);
+            ru.death.chaosshard.ritual.Clearing.start(me, ow, o, 32);
+            int removed = ru.death.chaosshard.ritual.Clearing.finishAll();
+            boolean treeGone = true;
+            for (int dy = 0; dy < 7; dy++) treeGone &= ow.isAirBlock(tree.up(dy));
+            check(treeGone && ow.isAirBlock(tree.add(1, 4, 1)), "дерево ушло целиком, снято блоков " + removed);
+            check(ow.isAirBlock(o.add(0, 0, 4)) && ow.isAirBlock(o.add(0, 0, 6)), "трава и цветы ушли");
+            check(ow.getBlockState(house).getBlock() == Blocks.LOG && ow.getBlockState(house.up(2)).getBlock() == Blocks.LOG,
+                    "брёвна без листвы рядом (постройка) остались");
+            check(ow.getBlockState(o.add(0, 0, -4)).getBlock() == Blocks.WHEAT, "пшеница осталась");
+            int logs = 0;
+            for (net.minecraft.entity.item.EntityItem ei : ow.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
+                    new net.minecraft.util.math.AxisAlignedBB(o).grow(3))) {
+                if (ei.getItem().getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.LOG)) logs += ei.getItem().getCount();
+                ei.setDead();
+            }
+            check(logs == 5, "древесина легла у места удара: брёвен " + logs);
+            for (int dy = 0; dy < 3; dy++) ow.setBlockToAir(house.up(dy));
+            ow.setBlockToAir(o.add(0, 0, -4));
+        });
         step("Жилодрев: растёт только на скверне, листва даёт ток в сеть, ствол держит запас, срезанное отрастает", () -> {
             java.util.Set<String> shapes = new java.util.HashSet<>();
             int minL = 9999, maxL = 0;

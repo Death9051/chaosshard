@@ -808,14 +808,14 @@ public class ClientTest {
                 step++;
                 return;
             case 83:
-                // Гримуар: подвкладка «Сюжет» у ритуалов
+                // Гримуар: подвкладка «Земля» у ритуалов, страница Расчистки (костной муки «8–64×»)
                 magic(1);
                 ru.death.chaosshard.client.magic.GuiGrimoireMagic.testState(1,
-                        ru.death.chaosshard.client.magic.GuiGrimoireMagic.shownRitualIndex(ru.death.chaosshard.ritual.Ritual.OMEN_KAEL), 0);
+                        ru.death.chaosshard.client.magic.GuiGrimoireMagic.shownRitualIndex(ru.death.chaosshard.ritual.Ritual.CLEARING), 0);
                 step++;
                 return;
             case 84:
-                shot = "55_grimoire_story";
+                shot = "55_grimoire_clearing";
                 wait = 5;
                 step++;
                 return;

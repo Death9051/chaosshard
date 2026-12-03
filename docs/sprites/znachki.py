@@ -442,13 +442,17 @@ def r_storm():
     return ic.done()
 
 
-def r_summon():
+def r_clearing():
+    """Расчистка: пень с годовыми кольцами, в нём топор, вокруг опадают листья."""
     ic = Icon()
-    ic.part(lambda d: d.ellipse((1, 6, 31, 30), fill=255), DVIOLET, bevel=False)
-    for (x, y) in [(8, 13), (20, 11), (13, 21)]:
-        ic.ink(lambda d, x=x, y=y: (d.rectangle((x, y, x + 2, y + 1), fill=255), d.rectangle((x + 5, y, x + 7, y + 1), fill=255)), RED[2])
-    ic.part(lambda d: d.polygon([(6, 8), (3, 1), (10, 6)], fill=255), SILVER)
-    ic.part(lambda d: d.polygon([(26, 8), (29, 1), (22, 6)], fill=255), SILVER)
+    ic.part(lambda d: (d.rectangle((6, 19, 22, 29), fill=255), d.ellipse((6, 15, 22, 23), fill=255)), BROWN)
+    ic.ink(lambda d: d.ellipse((9, 16, 19, 22), outline=255), BROWN[2])
+    ic.ink(lambda d: d.ellipse((12, 18, 16, 20), outline=255), BROWN[0])
+    ic.part(lambda d: d.line([(14, 18), (27, 4)], fill=255, width=3), BROWN)
+    ic.part(lambda d: d.polygon([(22, 2), (30, 6), (28, 12), (24, 8)], fill=255), SILVER)
+    for (x, y) in [(4, 6), (10, 3), (27, 22)]:
+        ic.part(lambda d, x=x, y=y: d.ellipse((x - 2, y - 1, x + 2, y + 2), fill=255), GREEN)
+    sparkle(ic, 3, 13, 1, GREEN[2])
     return ic.done()
 
 
@@ -787,7 +791,7 @@ ICONS = [
     ('tab_enchant', tab_enchant), ('tab_research', tab_research),
     # 18..46 — ритуалы (порядок знает ChaosUi.ritualIcon)
     ('r_howto', r_howto), ('r_growth', r_growth), ('r_sky', r_sky), ('r_ward', r_ward), ('r_storm', r_storm),
-    ('r_summon', r_summon), ('r_corruption', r_corruption), ('r_dusk', r_dusk), ('r_breed', r_breed), ('r_pull', r_pull),
+    ('r_clearing', r_clearing), ('r_corruption', r_corruption), ('r_dusk', r_dusk), ('r_breed', r_breed), ('r_pull', r_pull),
     ('r_sight', r_sight), ('r_recall', r_recall), ('r_blood_moon', r_blood_moon), ('r_great_surge', r_great_surge),
     ('r_challenge', r_challenge),
     ('r_omen_kael', omen(sym_blade, GOLD)), ('r_omen_irena', omen(sym_ring, SKY)), ('r_omen_velmor', omen(sym_seal, GREEN)),

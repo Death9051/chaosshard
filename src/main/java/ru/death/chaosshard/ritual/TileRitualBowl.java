@@ -280,6 +280,7 @@ public class TileRitualBowl extends TileEntity implements ITickable {
             say(player, Breach.grimoire(fail));
             return;
         }
+        int flex = r.flexAmount(items);
         items.clear();
         WorldServer ws = (WorldServer) world;
         ws.spawnParticle(EnumParticleTypes.DRAGON_BREATH, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 60, 1.5, 0.5, 1.5, 0.03);
@@ -291,7 +292,8 @@ public class TileRitualBowl extends TileEntity implements ITickable {
         if (r.isSphere()) {
             // длительные ритуалы и Порыв запечатываются в сферу — её ставят там, где нужно
             net.minecraft.entity.item.EntityItem ei = new net.minecraft.entity.item.EntityItem(world, pos.getX() + 0.5, pos.getY() + 1.1,
-                    pos.getZ() + 0.5, ItemRitualSphere.of(r, r.duration));
+                    pos.getZ() + 0.5, r == Ritual.CLEARING ? ItemRitualSphere.clearing(RitualEffects.clearingRadius(flex))
+                    : ItemRitualSphere.of(r, r.duration));
             ei.motionX = ei.motionY = ei.motionZ = 0;
             ei.setNoPickupDelay();
             world.spawnEntity(ei);
@@ -354,23 +356,6 @@ public class TileRitualBowl extends TileEntity implements ITickable {
                 world.getWorldInfo().setRainTime(rain ? 12000 + rand.nextInt(12000) : 6000);
                 if (rain) {
                     world.getWorldInfo().setThundering(false);
-                }
-                break;
-            }
-            case SUMMON: {
-                String[] mobs = {"minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:enderman",
-                        "minecraft:witch", "minecraft:creeper", "minecraft:slime"};
-                for (int i = 0; i < 3; i++) {
-                    int[] at = RING[rand.nextInt(RING.length)];
-                    Entity e = EntityList.createEntityByIDFromName(new ResourceLocation(mobs[rand.nextInt(mobs.length)]), world);
-                    if (e instanceof EntityLiving) {
-                        BlockPos p = pos.add(at[0], 0, at[1]);
-                        e.setLocationAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, rand.nextFloat() * 360, 0);
-                        ((EntityLiving) e).onInitialSpawn(world.getDifficultyForLocation(p), null);
-                        world.spawnEntity(e);
-                        ((WorldServer) world).spawnParticle(EnumParticleTypes.PORTAL, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5,
-                                40, 0.3, 0.8, 0.3, 0.5);
-                    }
                 }
                 break;
             }
