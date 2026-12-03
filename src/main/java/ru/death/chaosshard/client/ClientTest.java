@@ -772,6 +772,11 @@ public class ClientTest {
                         w2.setBlockState(c.add(2 + i, 0, 7), ru.death.chaosshard.init.ModBlocks.HEAL_BUD.getDefaultState()
                                 .withProperty(ru.death.chaosshard.core.BlockHealBud.AGE, i), 3);
                     }
+                    // Коконы-брюшки по заполнению сети: мембрана от тусклой до горящей
+                    for (int i = 0; i < 5; i++) {
+                        w2.setBlockState(c.add(-6 + i * 2, 0, 9), ru.death.chaosshard.init.ModBlocks.CORE_COCOON.getDefaultState()
+                                .withProperty(ru.death.chaosshard.core.BlockCocoon.FILL, i), 3);
+                    }
                     // четыре Искроруна по стадиям обрастания 0..3, заряд растёт слева направо
                     for (int i = 0; i < 4; i++) {
                         ru.death.chaosshard.core.EntitySparkSheep sh = new ru.death.chaosshard.core.EntitySparkSheep(w2);

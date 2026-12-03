@@ -46,8 +46,21 @@ public class TileNetCocoon extends TileNetNode {
 
     @Override
     public void update() {
-        if (!world.isRemote && age++ % 200 == 0) {
+        if (world.isRemote) {
+            return;
+        }
+        if (age++ % 200 == 0) {
             register();
+        }
+        if (age % 40 == 0 && getOwner() != null) {
+            // мембрана светится по заполнению сети
+            net.minecraft.block.state.IBlockState s = world.getBlockState(pos);
+            if (s.getBlock() instanceof BlockCocoon) {
+                int f = BlockCocoon.fillOf(net());
+                if (s.getValue(BlockCocoon.FILL) != f) {
+                    world.setBlockState(pos, s.withProperty(BlockCocoon.FILL, f), 2);
+                }
+            }
         }
     }
 }

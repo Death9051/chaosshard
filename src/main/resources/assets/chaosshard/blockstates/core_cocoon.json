@@ -1,7 +1,19 @@
 {
  "variants": {
-  "normal": {
-   "model": "chaosshard:core_cocoon"
+  "fill=0": {
+   "model": "chaosshard:core_cocoon_0"
+  },
+  "fill=1": {
+   "model": "chaosshard:core_cocoon_1"
+  },
+  "fill=2": {
+   "model": "chaosshard:core_cocoon_2"
+  },
+  "fill=3": {
+   "model": "chaosshard:core_cocoon_3"
+  },
+  "fill=4": {
+   "model": "chaosshard:core_cocoon_4"
   }
  }
 }

@@ -102,7 +102,7 @@ public final class ModBlocks {
         DEFILED_FARMLAND = add(new ru.death.chaosshard.anchor.BlockDefiledFarmland(), "defiled_farmland");
         CORE_ROOT = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.ROOT), "core_root");
         CORE_SPROUT = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.SPROUT), "core_sprout");
-        CORE_COCOON = add(new ru.death.chaosshard.core.BlockNetNode(ru.death.chaosshard.core.BlockNetNode.Kind.COCOON), "core_cocoon");
+        CORE_COCOON = add(new ru.death.chaosshard.core.BlockCocoon(), "core_cocoon");
         CARRIER_BEETLE = add(new ru.death.chaosshard.core.BlockCarrierBeetle(), "carrier_beetle");
         ZHILODREV = add(new ru.death.chaosshard.core.BlockZhilodrev(), "zhilodrev");
         STOMACH = add(new ru.death.chaosshard.core.BlockStomach(), "stomach");

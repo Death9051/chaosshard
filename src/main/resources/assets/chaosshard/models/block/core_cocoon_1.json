@@ -1,0 +1,8 @@
+{
+ "parent": "chaosshard:block/core_cocoon_base",
+ "textures": {
+  "chitin": "chaosshard:blocks/core_cocoon_chitin",
+  "core": "chaosshard:blocks/core_cocoon_core",
+  "membrane": "chaosshard:blocks/core_cocoon_membrane_1"
+ }
+}
