@@ -63,7 +63,7 @@ for _ in range(5):
         a += rnd.uniform(-0.6, 0.6)
         x += math.cos(a) * 0.7
         y += math.sin(a) * 0.7
-DIM, BRIGHT = hx('2a1036'), hx('d070ff')
+DIM, BRIGHT = hx('8a8296'), hx('e070ff')
 VEIN_DIM, VEIN_BRIGHT = hx('5a2068'), hx('ffc8ff')
 for lv in range(5):
     k = lv / 4
@@ -75,10 +75,10 @@ for lv in range(5):
             for x in range(16):
                 if (x, y) in veins:
                     c = lerp(VEIN_DIM, VEIN_BRIGHT, min(1, 0.15 + glow))
-                    a = 110 + int(80 * k)
+                    a = 70 + int(90 * k)
                 else:
                     c = lerp(DIM, BRIGHT, glow * 0.85)
-                    a = 38 + int(45 * k) + int(8 * breath * k) + rnd.randint(0, 10)   # мутное стекло
+                    a = 22 + int(30 * k) + int(6 * breath * k) + rnd.randint(0, 8)   # мутное стекло
                 img.putpixel((x, y + f * 16), c + (a,))
     img.save(f'{OUT}/core_cocoon_membrane_{lv}.png')
     with open(f'{OUT}/core_cocoon_membrane_{lv}.png.mcmeta', 'w') as fh:

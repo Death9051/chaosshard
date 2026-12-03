@@ -802,7 +802,7 @@ public class ClientTest {
                 // Искруны-тихоходки вблизи, сбоку: четыре стадии
                 onServer((s2, w2, p2) -> {
                     BlockPos c = netAt.add(0, 0, -24);
-                    p2.connection.setPlayerLocation(c.getX() - 1.5, c.getY() + 1.4, c.getZ() + 12.0, 180F, 24F);
+                    p2.connection.setPlayerLocation(c.getX() - 2.0, c.getY(), c.getZ() + 12.0, 180F, 16F);
                 });
                 wait = 40;
                 step++;
