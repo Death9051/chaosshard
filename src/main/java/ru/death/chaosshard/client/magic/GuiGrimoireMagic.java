@@ -41,7 +41,13 @@ public class GuiGrimoireMagic extends GuiScreen {
     private static int selBeast = -1;
     private static int selSpell;
     private static int selRitual = -1;
-    private static final int[] scroll = new int[3];
+    private static final int[] scroll = new int[4];
+    /** Закладок: Заклинания, Ритуалы, Слуги, Плоть. */
+    private static final int TABS = 4;
+    /** Подвкладка ритуалов: 0 Быт, 1 Земля, 2 Бой, 3 Сюжет. */
+    private static int ritualGroup;
+    private static final String[] GROUPS = {"home", "land", "fight", "story"};
+    private static int selFlesh = -1;
 
     private final ItemStack grimoire;
     private final List<Spell> spells = new ArrayList<>();
@@ -82,9 +88,31 @@ public class GuiGrimoireMagic extends GuiScreen {
         scroll[t] = sc;
     }
 
-    /** Номер ритуала в списке вкладки «Ритуалы» (-1, если его там нет). */
+    /** Номер ритуала в списке вкладки «Ритуалы» (-1, если его там нет); заодно открывает его подвкладку. */
     public static int shownRitualIndex(Ritual r) {
+        ritualGroup = groupOf(r);
         return shownRituals().indexOf(r);
+    }
+
+    /** Для теста клиента: открыть вкладку «Плоть» на записи (-1 — «Плоть и сеть»). */
+    public static void testFlesh(int entry) {
+        tab = 3;
+        selFlesh = entry;
+        scroll[3] = 0;
+    }
+
+    /** Подвкладка ритуала. */
+    public static int groupOf(Ritual r) {
+        switch (r) {
+            case WARD: case CORRUPTION: case GREAT_SURGE: case ANCHOR_RESHAPE: case ANCHOR_ALPHA: case HOLY_DEFILE:
+                return 1;
+            case STORM: case SUMMON: case BLOOD_MOON: case CHALLENGE: case FALLEN_FEATHER:
+                return 2;
+            case OMEN_KAEL: case OMEN_IRENA: case OMEN_VELMOR: case OMEN_LIAN: case OMEN_ELIS: case OMEN_CROWN:
+                return 3;
+            default:
+                return 0;
+        }
     }
 
     @Override
@@ -219,7 +247,17 @@ public class GuiGrimoireMagic extends GuiScreen {
             beasts.finishEdit(true);
         }
         super.mouseClicked(mx, my, button);
-        for (int i = 0; i < 3; i++) {
+        if (tab == 1) {
+            int g = groupAt(mx, my);
+            if (g >= 0 && g != ritualGroup) {
+                ritualGroup = g;
+                selRitual = -1;
+                scroll[1] = 0;
+                rustle();
+                return;
+            }
+        }
+        for (int i = 0; i < TABS; i++) {
             int tx = left + TAB_X + i * TAB_STEP;
             if (mx >= tx && mx < tx + TAB_W && my >= top - 24 && my < top + 4) {
                 tab = i;
@@ -253,6 +291,8 @@ public class GuiGrimoireMagic extends GuiScreen {
                 selSpell = spells.indexOf(picked);
             } else if (tab == 1 && idx <= shownRituals().size()) {
                 selRitual = idx - 1;
+            } else if (tab == 3 && idx <= FleshPage.ENTRIES.length) {
+                selFlesh = idx - 1;
             } else if (tab == 2 && idx < BeastPage.ROWS && idx != BeastPage.HEADER_ROW) {
                 selBeast = idx - 1;
                 if (selBeast == BeastPage.MANAGE) {
@@ -286,7 +326,7 @@ public class GuiGrimoireMagic extends GuiScreen {
     int visibleRows() { return (BookArt.PB - 48 - 24) / ROW; }
 
     private int listSize() {
-        return tab == 0 ? spells.size() + 2 : tab == 1 ? shownRituals().size() + 1 : BeastPage.ROWS;
+        return tab == 0 ? spells.size() + 2 : tab == 1 ? shownRituals().size() + 1 : tab == 3 ? FleshPage.ENTRIES.length + 1 : BeastPage.ROWS;
     }
 
     private int clampScroll(int v, int rows) {
@@ -384,9 +424,10 @@ public class GuiGrimoireMagic extends GuiScreen {
         GlStateManager.scale(k, k, 1F);
         // закладки торчат из-под переплёта
         String[] names = {I18n.format("chaosshard.magic.tab.spells"), I18n.format("chaosshard.magic.tab.rituals"),
-                I18n.format("chaosshard.magic.tab.servants")};
-        ItemStack[] icons = {new ItemStack(ModItems.CHAOS_ESSENCE), new ItemStack(ModItems.CHALK), new ItemStack(net.minecraft.init.Items.RABBIT_FOOT)};
-        for (int i = 0; i < 3; i++) {
+                I18n.format("chaosshard.magic.tab.servants"), I18n.format("chaosshard.magic.tab.flesh")};
+        ItemStack[] icons = {new ItemStack(ModItems.CHAOS_ESSENCE), new ItemStack(ModItems.CHALK), new ItemStack(net.minecraft.init.Items.RABBIT_FOOT),
+                new ItemStack(ModBlocks.ZHILODREV)};
+        for (int i = 0; i < TABS; i++) {
             int tx = left + TAB_X + i * TAB_STEP;
             boolean hover = mx >= tx && mx < tx + TAB_W && my >= top - 24 && my < top + 4;
             BookArt.ribbon(i, tx, top + 6, i == tab, hover);
@@ -395,7 +436,7 @@ public class GuiGrimoireMagic extends GuiScreen {
             }
         }
         BookArt.book(left, top);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TABS; i++) {
             int tx = left + TAB_X + i * TAB_STEP;
             int len = i == tab ? 30 : 23;
             if (mx >= tx && mx < tx + TAB_W && my >= top - 24 && my < top + 4 && i != tab) {
@@ -410,8 +451,13 @@ public class GuiGrimoireMagic extends GuiScreen {
         }
         // левая страница: раздел и оглавление
         String section = tab == 0 ? I18n.format("chaosshard.magic.book.spells") : tab == 1
-                ? I18n.format("chaosshard.magic.book.rituals") : I18n.format("chaosshard.magic.book.servants");
-        heading(section, listX(), top + 19, listX1() - listX(), BookArt.INK);
+                ? I18n.format("chaosshard.magic.book.rituals") : tab == 3 ? I18n.format("chaosshard.magic.book.flesh")
+                : I18n.format("chaosshard.magic.book.servants");
+        if (tab == 1) {
+            drawGroups(mx, my);
+        } else {
+            heading(section, listX(), top + 19, listX1() - listX(), BookArt.INK);
+        }
         scroll[tab] = clampScroll(scroll[tab], listSize());
         reset.visible = false;
         call.visible = false;
@@ -421,7 +467,10 @@ public class GuiGrimoireMagic extends GuiScreen {
             key = selSpell;
         } else if (tab == 1) {
             drawRituals(mx, my);
-            key = 1000 + selRitual;
+            key = 1000 + ritualGroup * 100 + selRitual;
+        } else if (tab == 3) {
+            FleshPage.draw(this, selFlesh, mx, my);
+            key = 3000 + selFlesh;
         } else {
             beasts.draw(selBeast, mx, my, reset, call);
             key = 2000 + selBeast;
@@ -570,6 +619,11 @@ public class GuiGrimoireMagic extends GuiScreen {
         fill.y = y;
     }
     int title(String t, int x, int y, int color) { return heading(t, x, y + 4, pageW(), color); }
+    int pageHeading(String t, int y, int color) { return heading(t, pageX(), y, pageW(), color); }
+    int sectionLine(String t, int x, int y) { return section(t, x, y); }
+    void row(int idx, Object icon, String name, int color, boolean selected, int mx, int my) { drawRow(idx, icon, name, color, selected, mx, my); }
+    void setHover(List<String> lines) { hoverText = lines; }
+    List<String> wrap(String t) { return split(t); }
 
     /** Заголовок блока на странице: слева курсивом (фиолетовым), справа пояснение, под ним тонкая черта. Возвращает y под ним. */
     int block(String left, String right, int rightColor, int x, int y, int w) {
@@ -902,10 +956,44 @@ public class GuiGrimoireMagic extends GuiScreen {
     // ------------------------------------------------------------------ ритуалы
 
     /** В списке ритуалов — без призывов: они на вкладке «Слуги». */
+    /** Подвкладки ритуалов вместо заголовка: «Быт · Земля · Бой · Сюжет», выбранная подчёркнута. */
+    private void drawGroups(int mx, int my) {
+        int x = listX(), y = top + 22;
+        for (int g = 0; g < GROUPS.length; g++) {
+            String t = I18n.format("chaosshard.magic.group." + GROUPS[g]);
+            int w = font.getStringWidth(t);
+            boolean sel = g == ritualGroup;
+            boolean over = !sel && mx >= x - 3 && mx < x + w + 3 && my >= y - 3 && my < y + 12;
+            if (sel) {
+                Gui.drawRect(x - 3, y - 3, x + w + 3, y + 11, 0x22ECB064);
+                Gui.drawRect(x - 1, y + 10, x + w + 1, y + 11, 0xFFECB064);
+            }
+            font.drawString(t, x, y, sel ? BookArt.ACCENT : over ? BookArt.INK : BookArt.SOFT, false);
+            x += w + 12;
+        }
+        BookArt.divider(listX(), top + 36, listX1() - listX());
+    }
+
+    /** Подвкладка под мышью или -1. */
+    private int groupAt(int mx, int my) {
+        int x = listX(), y = top + 22;
+        if (my < y - 3 || my >= y + 12) {
+            return -1;
+        }
+        for (int g = 0; g < GROUPS.length; g++) {
+            int w = font.getStringWidth(I18n.format("chaosshard.magic.group." + GROUPS[g]));
+            if (mx >= x - 3 && mx < x + w + 3) {
+                return g;
+            }
+            x += w + 12;
+        }
+        return -1;
+    }
+
     static List<Ritual> shownRituals() {
         List<Ritual> out = new ArrayList<>();
         for (Ritual r : Ritual.values()) {
-            if (!r.isSummon() && r.available()) {
+            if (!r.isSummon() && r.available() && groupOf(r) == ritualGroup) {
                 out.add(r);
             }
         }

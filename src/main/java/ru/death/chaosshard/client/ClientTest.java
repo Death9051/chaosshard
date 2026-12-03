@@ -808,6 +808,39 @@ public class ClientTest {
                 step++;
                 return;
             case 83:
+                // Гримуар: подвкладка «Сюжет» у ритуалов
+                magic(1);
+                ru.death.chaosshard.client.magic.GuiGrimoireMagic.testState(1,
+                        ru.death.chaosshard.client.magic.GuiGrimoireMagic.shownRitualIndex(ru.death.chaosshard.ritual.Ritual.OMEN_KAEL), 0);
+                step++;
+                return;
+            case 84:
+                shot = "55_grimoire_story";
+                wait = 5;
+                step++;
+                return;
+            case 85:
+                magic(3);
+                ru.death.chaosshard.client.magic.GuiGrimoireMagic.testFlesh(-1);
+                step++;
+                return;
+            case 86:
+                shot = "56_flesh_net";
+                wait = 5;
+                step++;
+                return;
+            case 87:
+                ru.death.chaosshard.client.magic.GuiGrimoireMagic.testFlesh(5);
+                wait = 10;
+                step++;
+                return;
+            case 88:
+                shot = "57_flesh_tree";
+                wait = 5;
+                step++;
+                return;
+            case 89:
+                mc.displayGuiScreen(null);
                 finish();
                 step++;
                 return;

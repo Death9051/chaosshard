@@ -553,6 +553,7 @@ public final class AnchorSpecs {
                 continue;
             }
             m.onInitialSpawn(w.getDifficultyForLocation(at), null);
+            shrinkSlime(m);
             m.enablePersistence();
             m.getEntityData().setLong(TAG_FIELD, c.toLong());
             if (!w.spawnEntity(m)) {
@@ -562,6 +563,38 @@ public final class AnchorSpecs {
             return m;
         }
         return null;
+    }
+
+    /** Слизни на поле не крупнее среднего: большой делится на рой, а поле его не вмещает. */
+    public static void shrinkSlime(EntityLiving m) {
+        if (m instanceof net.minecraft.entity.monster.EntitySlime && ((net.minecraft.entity.monster.EntitySlime) m).getSlimeSize() > 2) {
+            net.minecraft.nbt.NBTTagCompound t = new net.minecraft.nbt.NBTTagCompound();
+            m.writeEntityToNBT(t);
+            t.setInteger("Size", 1);   // размер 2
+            m.readEntityFromNBT(t);
+            m.setHealth(m.getMaxHealth());
+        }
+    }
+
+    /**
+     * Слизень с поля, умирая, делится. Детёныши — тоже добыча поля: та же метка, их бьёт поле, они в счёт лимита,
+     * их добыча и опыт идут в Склад. Иначе мелочь копится и поле зовёт всё новых.
+     */
+    @SubscribeEvent
+    public void onSlimeSplit(net.minecraftforge.event.entity.EntityJoinWorldEvent event) {
+        if (event.getWorld().isRemote || !(event.getEntity() instanceof net.minecraft.entity.monster.EntitySlime)) {
+            return;
+        }
+        net.minecraft.entity.monster.EntitySlime child = (net.minecraft.entity.monster.EntitySlime) event.getEntity();
+        if (child.getEntityData().hasKey(TAG_FIELD)) {
+            return;
+        }
+        for (net.minecraft.entity.monster.EntitySlime parent : event.getWorld().getEntitiesWithinAABB(net.minecraft.entity.monster.EntitySlime.class,
+                child.getEntityBoundingBox().grow(3), x -> x != child && x.getHealth() <= 0 && x.getEntityData().hasKey(TAG_FIELD))) {
+            child.getEntityData().setLong(TAG_FIELD, parent.getEntityData().getLong(TAG_FIELD));
+            child.enablePersistence();
+            return;
+        }
     }
 
     private static EntityLiving fieldMob(TileAnchor a, WorldServer w, BlockPos at) {

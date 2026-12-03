@@ -44,11 +44,11 @@ public final class BookArt {
         sprite(x, y, 0, 0, W, H);
     }
 
-    /** Закладка-лента i (0 — фиолетовая, 1 — красная, 2 — бирюзовая). Низ ленты заходит под край страниц. */
+    /** Закладка-лента i (0 — фиолетовая, 1 — красная, 2 — бирюзовая, 3 — цвета плоти). Низ ленты заходит под край страниц. */
     public static void ribbon(int i, int x, int bottom, boolean selected, boolean hover) {
         bind();
         int len = selected ? 30 : hover ? 26 : 23;
-        sprite(x, bottom - len, i * 30, 280, 28, len);
+        sprite(x, bottom - len, i < 3 ? i * 30 : 200, 280, 28, len);
     }
 
     /** Сургучная печать 26×26: 0 — обычная, 1 — под мышью, 2 — недоступна. */

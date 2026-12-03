@@ -3566,6 +3566,34 @@ public final class AutoTest {
             nether.setBlockToAir(n);
             check(cn.beetles.isEmpty(), "снятые жуки ушли из сети: каналов " + cn.beetles.size());
         });
+        step("Жатва: слизни с поля не крупнее среднего, их детёныши тоже добыча поля", () -> {
+            BlockPos o = new BlockPos(base.getX() - 260, 140, base.getZ() + 160);
+            for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                ow.setBlockState(o.add(dx, -1, dz), Blocks.STONE.getDefaultState(), 2);
+                for (int dy = 0; dy < 4; dy++) ow.setBlockToAir(o.add(dx, dy, dz));
+            }
+            net.minecraft.entity.monster.EntitySlime big = new net.minecraft.entity.monster.EntitySlime(ow);
+            net.minecraft.nbt.NBTTagCompound t = new net.minecraft.nbt.NBTTagCompound();
+            big.writeEntityToNBT(t);
+            t.setInteger("Size", 3);
+            big.readEntityFromNBT(t);
+            int was = big.getSlimeSize();
+            ru.death.chaosshard.anchor.AnchorSpecs.shrinkSlime(big);
+            check(was == 4 && big.getSlimeSize() == 2 && big.getHealth() == big.getMaxHealth(), "большой слизень на поле стал средним: " + was + " → " + big.getSlimeSize());
+            big.setPosition(o.getX() + 0.5, o.getY(), o.getZ() + 0.5);
+            big.getEntityData().setLong(ru.death.chaosshard.anchor.AnchorSpecs.TAG_FIELD, 777L);
+            ow.spawnEntity(big);
+            big.setHealth(0);
+            big.setDead();
+            java.util.List<net.minecraft.entity.monster.EntitySlime> kids = ow.getEntitiesWithinAABB(net.minecraft.entity.monster.EntitySlime.class,
+                    new net.minecraft.util.math.AxisAlignedBB(o).grow(4), x -> x != big && x.isEntityAlive());
+            boolean tagged = !kids.isEmpty();
+            for (net.minecraft.entity.monster.EntitySlime k : kids) {
+                tagged &= k.getEntityData().getLong(ru.death.chaosshard.anchor.AnchorSpecs.TAG_FIELD) == 777L;
+                k.setDead();
+            }
+            check(tagged, "детёныши разделившегося слизня помечены полем: " + kids.size());
+        });
         step("Жилодрев: растёт только на скверне, листва даёт ток в сеть, ствол держит запас, срезанное отрастает", () -> {
             java.util.Set<String> shapes = new java.util.HashSet<>();
             int minL = 9999, maxL = 0;
