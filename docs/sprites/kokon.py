@@ -57,8 +57,8 @@ for _ in range(5):
         a += rnd.uniform(-0.6, 0.6)
         x += math.cos(a) * 0.7
         y += math.sin(a) * 0.7
-DIM, BRIGHT = hx('3a1a4a'), hx('e8a0ff')
-VEIN_DIM, VEIN_BRIGHT = hx('6a2a7a'), hx('ffe0ff')
+DIM, BRIGHT = hx('2a1036'), hx('d070ff')
+VEIN_DIM, VEIN_BRIGHT = hx('5a2068'), hx('ffc8ff')
 for lv in range(5):
     k = lv / 4
     img = Image.new('RGBA', (16, 16 * FRAMES))
