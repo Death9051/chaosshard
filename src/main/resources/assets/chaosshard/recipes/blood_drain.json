@@ -3,7 +3,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": ["BEB", "BCB", "BBB"],
   "key": {
-    "B": {"item": "evilcraft:dark_blood_brick"},
+    "B": {"item": "evilcraft:dark_blood_brick", "data": 0},
     "E": {"item": "chaosshard:chaos_essence"},
     "C": {"item": "minecraft:cauldron"}
   },
