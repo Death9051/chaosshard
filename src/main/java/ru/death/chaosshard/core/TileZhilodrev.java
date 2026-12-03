@@ -127,6 +127,12 @@ public class TileZhilodrev extends TileNetNode {
         if (age % 100 == 50) {
             recount();
         }
+        if (grown && age % 200 == 100 && getOwner() != null) {
+            net.minecraft.entity.player.EntityPlayer p = world.getPlayerEntityByUUID(getOwner());
+            if (p instanceof net.minecraft.entity.player.EntityPlayerMP) {
+                ru.death.chaosshard.quest.Milestones.grant((net.minecraft.entity.player.EntityPlayerMP) p, "zhilodrev_grown");
+            }
+        }
     }
 
     private void growTick() {

@@ -1050,7 +1050,21 @@ public class GuiGrimoireMagic extends GuiScreen {
         }
         int noteBottom = bottom;
         if (r.isAltar()) {
-            y = para(I18n.format("chaosshard.magic.altar"), x, y, pw, BookArt.ACCENT);
+            // длинная подсказка про Алтарь не должна наезжать на кнопку «Сложить на Алтарь»: не влезает — прячется в наведение
+            String at = I18n.format("chaosshard.magic.altar");
+            int lines = font.listFormattedStringToWidth(at, pw).size();
+            int limit = r != Ritual.CHALLENGE ? top + BookArt.PB - 45 : bottom;
+            if (y + lines * 11 <= limit) {
+                y = para(at, x, y, pw, BookArt.ACCENT);
+            } else {
+                String ml = "§o" + I18n.format("chaosshard.magic.altar.short");
+                boolean over = mx >= x && mx < x + font.getStringWidth(ml) && my >= y - 1 && my < y + 10;
+                font.drawString(ml, x, y, over ? BookArt.INK : BookArt.ACCENT, false);
+                if (over) {
+                    hoverText = split(at);
+                }
+                y += 13;
+            }
         }
         if (r != Ritual.CHALLENGE) {
             setFillTarget(r, x + pw, top + BookArt.PB - 42);

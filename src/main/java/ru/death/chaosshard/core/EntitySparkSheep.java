@@ -286,6 +286,9 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
             }
             return;
         }
+        if (ticksExisted % 200 == 0 && stage() >= 3 && getOwner() instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            ru.death.chaosshard.quest.Milestones.grant((net.minecraft.entity.player.EntityPlayerMP) getOwner(), "spark_sheep_grown");
+        }
         if (charge() >= cap()) {
             if (ticksExisted % 20 == 0) {
                 discharge();
@@ -335,6 +338,9 @@ public class EntitySparkSheep extends EntitySheep implements IEntityOwnable {
         s.enablePersistence();
         sheep.world.spawnEntity(s);
         sheep.setDead();
+        if (owner instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            ru.death.chaosshard.quest.Milestones.grant((net.minecraft.entity.player.EntityPlayerMP) owner, "spark_sheep");
+        }
         if (sheep.world instanceof WorldServer) {
             ((WorldServer) sheep.world).spawnParticle(EnumParticleTypes.SPELL_WITCH, s.posX, s.posY + 0.6, s.posZ, 30, 0.4, 0.4, 0.4, 0.1);
         }
