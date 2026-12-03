@@ -984,7 +984,13 @@ public final class AutoTest {
             int xp = t.fieldXp;
             m.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(me), 1000F);
             check(!m.isEntityAlive(), "моб убит");
-            specMob[0] = m;
+            // опыт проверяем на зомби: у мобов из других модов (Lycanites) опыт бывает свой или нулевой, и тест плавал
+            net.minecraft.entity.monster.EntityZombie zx = new net.minecraft.entity.monster.EntityZombie(ow);
+            zx.setPosition(m.posX, m.posY, m.posZ);
+            zx.getEntityData().setLong(ru.death.chaosshard.anchor.AnchorSpecs.TAG_FIELD, specA[0].toLong());
+            ow.spawnEntity(zx);
+            zx.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(me), 1000F);
+            specMob[0] = zx;
             xpBefore[0] = xp;
         });
         sleep(25);
