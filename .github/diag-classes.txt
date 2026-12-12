@@ -1,5 +1,2 @@
-hellfirepvp/astralsorcery/common/item/ItemConstellationPaper.class
-hellfirepvp/astralsorcery/common/constellation/ConstellationBase.class
-hellfirepvp/astralsorcery/common/constellation/ConstellationBase$WeakSpecial.class
-hellfirepvp/astralsorcery/common/constellation/IConstellation.class
-hellfirepvp/astralsorcery/common/network/packet/client/PktDiscoverConstellation.class
+hellfirepvp/astralsorcery/common/data/research/ResearchManager.class
+hellfirepvp/astralsorcery/common/integrations/mods/crafttweaker/tweaks/GameStageTweaks.class
