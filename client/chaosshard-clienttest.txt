@@ -42,8 +42,8 @@
   снимок: ct_32_hero_kneel.png
   снимок: ct_33_hero_light.png
   снимок: ct_34_hero_dissolve.png
-  рядом лежит: chaosshard:kael_blade 24 131 -40
-  рядом лежит: chaosshard:hero_echo 25 131 -38
+  рядом лежит: chaosshard:kael_blade 25 131 -39
+  рядом лежит: chaosshard:hero_echo 24 131 -40
   [OK]   Светоч растаял
   [OK]   клинок Каэля выпал, когда он растаял
   [OK]   Светоч гаснет, а не исчезает сразу: irena
@@ -92,6 +92,10 @@
   снимок: ct_59_bq_quest_160.png
   окно квеста 103: GuiQuest
   снимок: ct_59_bq_quest_103.png
+  глава квестов 0: GuiQuestLines
+  снимок: ct_60_bq_line_0.png
+  глава квестов 3: GuiQuestLines
+  снимок: ct_60_bq_line_3.png
   [OK]   окно BQ само дописало вехи из своих задач (m/servant_upgrade3: Предел Нити)
 
 Итого: пройдено 37, провалено 0
