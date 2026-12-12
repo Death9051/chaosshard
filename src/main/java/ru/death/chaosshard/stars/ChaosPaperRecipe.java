@@ -42,4 +42,35 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
     public ItemStack getCraftingResult(InventoryCrafting inv) {
         return paper();
     }
+
+    /** Самопроверка для автотеста (класс грузится только при Astral Sorcery): пары {прошло, что проверяли}. */
+    public static java.util.List<Object[]> selfTest(net.minecraft.entity.player.EntityPlayerMP me) {
+        java.util.List<Object[]> out = new java.util.ArrayList<>();
+        net.minecraft.item.crafting.IRecipe r = net.minecraftforge.fml.common.registry.ForgeRegistries.RECIPES.getValue(
+                new ResourceLocation("chaosshard", "chaos_paper"));
+        ItemStack res = r == null ? ItemStack.EMPTY : r.getRecipeOutput();
+        hellfirepvp.astralsorcery.common.constellation.IConstellation pc = res.isEmpty() ? null : ItemConstellationPaper.getConstellation(res);
+        out.add(new Object[]{pc != null && pc == AstralCompat.CHAOS, "рецепт даёт Свиток созвездия Хаоса: " + (pc == null ? "нет" : pc.getUnlocalizedName())});
+        boolean parchment = false;
+        if (r != null) {
+            for (net.minecraft.item.crafting.Ingredient in : r.getIngredients()) {
+                for (ItemStack m : in.getMatchingStacks()) {
+                    parchment |= "astralsorcery:itemcraftingcomponent".equals(String.valueOf(m.getItem().getRegistryName())) && m.getMetadata() == 5;
+                }
+            }
+        }
+        out.add(new Object[]{parchment, "в рецепте пергамент Astral Sorcery"});
+        hellfirepvp.astralsorcery.common.data.research.PlayerProgress pp =
+                hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
+        if (pp == null || AstralCompat.CHAOS == null) {
+            out.add(new Object[]{false, "нет звёздного прогресса или созвездия"});
+            return out;
+        }
+        boolean seen = pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
+        out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
+        hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(AstralCompat.CHAOS, me);
+        pp = hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
+        out.add(new Object[]{AstralCompat.CHAOS.canDiscover(me, pp), "со своим Свитком Хаос открывается"});
+        return out;
+    }
 }

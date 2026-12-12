@@ -3694,27 +3694,13 @@ public final class AutoTest {
             ow.setBlockToAir(o.add(0, 0, -4));
         });
         step("Свиток созвездия Хаоса: крафтится своей рукой, пустой Свиток его не вытянет", () -> {
-            net.minecraft.item.crafting.IRecipe r = net.minecraftforge.fml.common.registry.ForgeRegistries.RECIPES.getValue(
-                    new net.minecraft.util.ResourceLocation("chaosshard", "chaos_paper"));
-            net.minecraft.item.ItemStack out = r == null ? net.minecraft.item.ItemStack.EMPTY : r.getRecipeOutput();
-            hellfirepvp.astralsorcery.common.constellation.IConstellation pc = out.isEmpty() ? null
-                    : hellfirepvp.astralsorcery.common.item.ItemConstellationPaper.getConstellation(out);
-            check(pc == ru.death.chaosshard.stars.AstralCompat.CHAOS && pc != null, "рецепт даёт Свиток созвездия Хаоса: " + (pc == null ? "нет" : pc.getUnlocalizedName()));
-            boolean parchment = false;
-            if (r != null) for (net.minecraft.item.crafting.Ingredient in : r.getIngredients()) {
-                for (net.minecraft.item.ItemStack m : in.getMatchingStacks()) parchment |= "astralsorcery:itemcraftingcomponent".equals(String.valueOf(m.getItem().getRegistryName())) && m.getMetadata() == 5;
+            if (!net.minecraftforge.fml.common.Loader.isModLoaded("astralsorcery")) {
+                check(true, "нет Astral Sorcery: Свиток Хаоса не проверяется");
+                return;
             }
-            check(parchment, "в рецепте пергамент Astral Sorcery");
-            hellfirepvp.astralsorcery.common.data.research.PlayerProgress pp =
-                    hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
-            if (pp == null) { check(false, "нет звёздного прогресса"); return; }
-            String name = ru.death.chaosshard.stars.AstralCompat.CHAOS.getUnlocalizedName();
-            boolean seen = pp.getSeenConstellations().contains(name);
-            check(seen == ru.death.chaosshard.stars.AstralCompat.CHAOS.canDiscover(me, pp),
-                    "пустой Свиток и телескоп не откроют Хаос, пока нет своего Свитка (видел: " + seen + ")");
-            // заглянуть в свой Свиток: созвездие запоминается, дальше его можно открыть
-            hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(ru.death.chaosshard.stars.AstralCompat.CHAOS, me);
-            check(ru.death.chaosshard.stars.AstralCompat.CHAOS.canDiscover(me, pp), "со своим Свитком Хаос открывается");
+            for (Object[] c : ru.death.chaosshard.stars.ChaosPaperRecipe.selfTest(me)) {
+                check((Boolean) c[0], (String) c[1]);
+            }
         });
         step("Жилодрев: растёт только на скверне, листва даёт ток в сеть, ствол держит запас, срезанное отрастает", () -> {
             java.util.Set<String> shapes = new java.util.HashSet<>();
