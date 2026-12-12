@@ -1,6 +1,5 @@
-assets/defiledlands/textures/blocks/decoration/stone_bricks_defiled.png
-assets/defiledlands/textures/blocks/decoration/stone_bricks_defiled_cracked.png
-assets/defiledlands/textures/blocks/decoration/stone_bricks_defiled_mossy.png
-assets/defiledlands/textures/blocks/decoration/ravaging_bricks.png
-assets/defiledlands/textures/blocks/dirt_defiled.png
-lykrast/defiledlands/common/block/BlockVilespine.class
+hellfirepvp/astralsorcery/common/item/ItemConstellationPaper.class
+hellfirepvp/astralsorcery/common/constellation/ConstellationBase.class
+hellfirepvp/astralsorcery/common/constellation/ConstellationBase$WeakSpecial.class
+hellfirepvp/astralsorcery/common/constellation/IConstellation.class
+hellfirepvp/astralsorcery/common/network/packet/client/PktDiscoverConstellation.class
