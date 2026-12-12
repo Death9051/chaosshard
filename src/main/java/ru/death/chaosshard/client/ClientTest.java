@@ -844,7 +844,40 @@ public class ClientTest {
                 wait = 5;
                 step++;
                 return;
-            case 89:
+            case 89: {
+                // Окно задачи-достижения в BQ: скрытые вехи дописываются в список клиента со значком и названием,
+                // но в обычном окне достижений не появляются
+                mc.displayGuiScreen(null);
+                java.util.List<ResourceLocation> ids = java.util.Arrays.asList(
+                        new ResourceLocation("chaosshard", "m/servant_bone"), new ResourceLocation("chaosshard", "m/star_pump"),
+                        new ResourceLocation("chaosshard", "m/challenge_endless"), new ResourceLocation("minecraft", "end/elytra"));
+                net.minecraft.advancements.AdvancementList list = mc.player.connection.getAdvancementManager().getAdvancementList();
+                boolean hiddenBefore = list.getAdvancement(ids.get(0)) == null;
+                int added = ru.death.chaosshard.quest.client.QuestAdvancementIcons.fill(ids);
+                check(hiddenBefore, "веха «Костяной страж» до приписки скрыта от клиента (так BQ и рисовал «?»)");
+                check(added >= 3, "приписано достижений для окна квестов: " + added);
+                for (ResourceLocation id : ids) {
+                    net.minecraft.advancements.Advancement a = list.getAdvancement(id);
+                    net.minecraft.advancements.DisplayInfo d = a == null ? null : a.getDisplay();
+                    String title = d == null ? null : d.getTitle().getUnformattedText();
+                    check(d != null && !d.getIcon().isEmpty() && title != null && !title.startsWith("advancement."),
+                            id + " → значок " + (d == null ? "нет" : d.getIcon().getItem().getRegistryName()) + ", «" + title + "», «"
+                                    + (d == null ? "" : d.getDescription().getUnformattedText()) + "»");
+                }
+                net.minecraft.advancements.Advancement holder = list.getAdvancement(ru.death.chaosshard.quest.client.QuestAdvancementIcons.HOLDER);
+                check(holder != null && holder.getDisplay() == null, "корень приписанных без значка: вкладки в окне достижений не будет");
+                check(ru.death.chaosshard.quest.client.QuestAdvancementIcons.fill(ids) == 0, "повторный вызов ничего не дублирует");
+                mc.displayGuiScreen(new net.minecraft.client.gui.advancements.GuiScreenAdvancements(mc.player.connection.getAdvancementManager()));
+                wait = 10;
+                step++;
+                return;
+            }
+            case 90:
+                shot = "58_advancements";
+                wait = 5;
+                step++;
+                return;
+            case 91:
                 mc.displayGuiScreen(null);
                 finish();
                 step++;
