@@ -68,9 +68,14 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         }
         boolean seen = pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
         out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
-        hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(AstralCompat.CHAOS, me);
+        boolean mem = hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(AstralCompat.CHAOS, me);
         pp = hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
-        out.add(new Object[]{AstralCompat.CHAOS.canDiscover(me, pp), "со своим Свитком Хаос открывается"});
+        boolean seenNow = pp != null && pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
+        boolean base = pp != null && AstralCompat.CHAOS.baseCanDiscover(me, pp);
+        out.add(new Object[]{seenNow, "прочитанный Свиток запомнил Хаос (memorize " + mem + ")"});
+        // base — решение самого Astral (Game Stages и прочее), его мы не трогаем: открывается, если и он согласен
+        out.add(new Object[]{!seenNow || AstralCompat.CHAOS.canDiscover(me, pp) == base,
+                "со своим Свитком Хаос открывается, если Astral разрешает (Astral: " + base + ")"});
         return out;
     }
 }

@@ -47,6 +47,11 @@ public class ChaosConstellation extends ConstellationBase.WeakSpecial {
         return progress != null && progress.getSeenConstellations().contains(getUnlocalizedName()) && super.canDiscover(player, progress);
     }
 
+    /** Для самотеста: что скажет Astral Sorcery без нашего условия. */
+    public boolean baseCanDiscover(EntityPlayer player, PlayerProgress progress) {
+        return super.canDiscover(player, progress);
+    }
+
     @Override
     public boolean doesShowUp(WorldSkyHandler handle, World world, long day) {
         return true;
