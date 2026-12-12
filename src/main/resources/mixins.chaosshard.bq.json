@@ -1,0 +1,16 @@
+{
+  "package": "ru.death.chaosshard.mixin.bq",
+  "required": false,
+  "refmap": "mixins.chaosshard.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "client": [
+    "MixinCanvasQuestLine"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
