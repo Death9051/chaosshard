@@ -37,7 +37,12 @@ jobs:
           chmod +x gradlew
           export LIBGL_ALWAYS_SOFTWARE=1
           # русский интерфейс, как у игрока
-          mkdir -p run && printf 'lang:ru_ru\n' > run/options.txt
+          mkdir -p run && printf 'lang:ru_ru\nresourcePacks:["OskolokHaosa-RU.zip"]\n' > run/options.txt
+          # квесты сборки и русификация, как у игрока
+          mkdir -p run/config/betterquesting run/resourcepacks
+          cp pack/overrides/config/betterquesting/DefaultQuests.json run/config/betterquesting/
+          cp pack/overrides/config/betterquesting.cfg run/config/
+          cp pack/overrides/resourcepacks/OskolokHaosa-RU.zip run/resourcepacks/
           set +e
           timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew --no-daemon runClient \
             "-Pextra_jvm_args=-Dchaosshard.clienttest=true" > client.log 2>&1

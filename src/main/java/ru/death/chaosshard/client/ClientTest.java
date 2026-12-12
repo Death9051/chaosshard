@@ -878,10 +878,41 @@ public class ClientTest {
                 step++;
                 return;
             case 91:
+            case 93:
+            case 95: {
+                // Окна квестов BetterQuesting (если мод есть в прогоне): задача-веха со значком и названием
+                int[] quests = {170, 160, 103};
+                if (!net.minecraftforge.fml.common.Loader.isModLoaded("betterquesting")) {
+                    line("  BetterQuesting в прогоне нет, окна квестов пропущены");
+                    step = 97;
+                    return;
+                }
+                int q = quests[(step - 91) / 2];
+                mc.displayGuiScreen(new betterquesting.client.gui2.GuiQuest(null, q));
+                line("  окно квеста " + q + ": " + name(mc.currentScreen));
+                wait = 20;
+                step++;
+                return;
+            }
+            case 92:
+            case 94:
+            case 96:
+                shot = "59_bq_quest_" + new int[]{170, 160, 103}[(step - 92) / 2];
+                wait = 5;
+                step++;
+                return;
+            case 97: {
+                if (net.minecraftforge.fml.common.Loader.isModLoaded("betterquesting")) {
+                    net.minecraft.advancements.Advancement a = mc.player.connection.getAdvancementManager().getAdvancementList()
+                            .getAdvancement(new ResourceLocation("chaosshard", "m/servant_upgrade3"));
+                    check(a != null && a.getDisplay() != null, "окно BQ само дописало вехи из своих задач (m/servant_upgrade3: "
+                            + (a == null ? "нет" : a.getDisplay().getTitle().getUnformattedText()) + ")");
+                }
                 mc.displayGuiScreen(null);
                 finish();
                 step++;
                 return;
+            }
             default:
         }
     }
