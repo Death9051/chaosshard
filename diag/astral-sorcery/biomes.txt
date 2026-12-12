@@ -1,1 +1,0 @@
-== /tmp/bc/hellfirepvp/astralsorcery/common/item/tool/sextant/SextantFinder$Biome.class
