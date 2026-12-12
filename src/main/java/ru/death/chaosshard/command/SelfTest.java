@@ -355,6 +355,14 @@ public final class SelfTest {
         check(ChaosConfig.perks.levelCap <= 0 || cap == ChaosConfig.perks.levelCap, "потолок перков Astral = " + cap);
         int perks = (Integer) bridge.getMethod("perksToBuy").invoke(null);
         check(cap >= perks, "потолка хватает на всё древо (" + perks + " перков)");
+        if (player != null) {
+            @SuppressWarnings("unchecked")
+            java.util.List<Object[]> paper = (java.util.List<Object[]>) Class.forName("ru.death.chaosshard.stars.ChaosPaperRecipe")
+                    .getMethod("selfTest", EntityPlayerMP.class).invoke(null, player);
+            for (Object[] c : paper) {
+                check((Boolean) c[0], (String) c[1]);
+            }
+        }
     }
 
     private void mystcraft() throws Exception {
