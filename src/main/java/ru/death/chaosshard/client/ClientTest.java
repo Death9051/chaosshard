@@ -884,7 +884,7 @@ public class ClientTest {
                 int[] quests = {170, 160, 103};
                 if (!net.minecraftforge.fml.common.Loader.isModLoaded("betterquesting")) {
                     line("  BetterQuesting в прогоне нет, окна квестов пропущены");
-                    step = 97;
+                    step = 101;
                     return;
                 }
                 int q = quests[(step - 91) / 2];
@@ -901,7 +901,26 @@ public class ClientTest {
                 wait = 5;
                 step++;
                 return;
-            case 97: {
+            case 97:
+            case 99: {
+                // Книга квестов: глава открывается так, чтобы квесты стояли посередине (Акт 0 и самая широкая, Звёзды)
+                int ql = step == 97 ? 0 : 3;
+                java.lang.reflect.Field f = betterquesting.client.gui2.GuiQuestLines.class.getDeclaredField("selectedLineId");
+                f.setAccessible(true);
+                f.setInt(null, ql);
+                mc.displayGuiScreen(new betterquesting.client.gui2.GuiQuestLines(null));
+                line("  глава квестов " + ql + ": " + name(mc.currentScreen));
+                wait = 20;
+                step++;
+                return;
+            }
+            case 98:
+            case 100:
+                shot = "60_bq_line_" + (step == 98 ? 0 : 3);
+                wait = 5;
+                step++;
+                return;
+            case 101: {
                 if (net.minecraftforge.fml.common.Loader.isModLoaded("betterquesting")) {
                     net.minecraft.advancements.Advancement a = mc.player.connection.getAdvancementManager().getAdvancementList()
                             .getAdvancement(new ResourceLocation("chaosshard", "m/servant_upgrade3"));
