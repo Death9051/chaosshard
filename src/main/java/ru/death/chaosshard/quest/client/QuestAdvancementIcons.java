@@ -98,8 +98,9 @@ public final class QuestAdvancementIcons {
             holder.put(HOLDER, GSON.fromJson(root, Advancement.Builder.class));
             list.loadAdvancements(holder);
         }
-        list.loadAdvancements(add);
-        return add.size();
+        int n = add.size();
+        list.loadAdvancements(add);   // список забирает записи из переданной карты
+        return n;
     }
 
     /** Достижение из файла мода: только значок, название и описание, под нашим корнем. */
