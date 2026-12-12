@@ -70,7 +70,7 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
         // прочитать свой Свиток: созвездие запоминается (подставной игрок самотеста — без журнала, пишем прямо в прогресс)
         try {
-            java.lang.reflect.Method m = pp.getClass().getDeclaredMethod("memorizeConstellation", String.class);
+            java.lang.reflect.Method m = hellfirepvp.astralsorcery.common.data.research.PlayerProgress.class.getDeclaredMethod("memorizeConstellation", String.class);
             m.setAccessible(true);
             m.invoke(pp, AstralCompat.CHAOS.getUnlocalizedName());
         } catch (ReflectiveOperationException e) {
