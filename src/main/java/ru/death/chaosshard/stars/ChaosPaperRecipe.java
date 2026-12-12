@@ -69,7 +69,14 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         boolean seen = pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
         out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
         // прочитать свой Свиток: созвездие запоминается (подставной игрок самотеста — без журнала, пишем прямо в прогресс)
-        pp.memorizeConstellation(AstralCompat.CHAOS.getUnlocalizedName());
+        try {
+            java.lang.reflect.Method m = pp.getClass().getDeclaredMethod("memorizeConstellation", String.class);
+            m.setAccessible(true);
+            m.invoke(pp, AstralCompat.CHAOS.getUnlocalizedName());
+        } catch (ReflectiveOperationException e) {
+            out.add(new Object[]{false, "не смог записать Свиток в прогресс: " + e});
+            return out;
+        }
         boolean base = AstralCompat.CHAOS.baseCanDiscover(me, pp);
         out.add(new Object[]{AstralCompat.CHAOS.canDiscover(me, pp) == base,
                 "после своего Свитка Хаос открывается на тех же условиях, что любое созвездие (Нить 1 по скрипту; сейчас: " + base + ")"});
