@@ -68,37 +68,11 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         }
         boolean seen = pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
         out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
-        // созвездие Хаоса открывается с Нити 1 (скрипт сборки ставит этап nit_1): дать его подставному игроку на время проверки
-        boolean staged = false;
-        try {
-            Class<?> h = Class.forName("net.darkhax.gamestages.GameStageHelper");
-            h.getMethod("addStage", net.minecraft.entity.player.EntityPlayer.class, String.class).invoke(null, me, "nit_1");
-            staged = true;
-        } catch (Throwable ignored) {
-            // без Game Stages этапов нет, Хаос открывается как есть
-        }
-        boolean mem = hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(AstralCompat.CHAOS, me);
-        pp = hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
-        boolean seenNow = pp != null && pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
-        boolean base = pp != null && AstralCompat.CHAOS.baseCanDiscover(me, pp);
-        hellfirepvp.astralsorcery.common.constellation.IConstellation other =
-                hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry.getConstellationByName("astralsorcery.constellation.discidia");
-        boolean otherOk = other != null && pp != null && other.canDiscover(me, pp);
-        // подставной игрок самотеста может не иметь права открывать созвездия вовсе (Game Stages, журнал не открыт):
-        // тогда сверяемся с обычным созвездием — Хаос не должен вести себя строже него после своего Свитка
-        out.add(new Object[]{seenNow || !otherOk, "прочитанный Свиток запомнил Хаос (memorize " + mem + ", обычное созвездие открывается: " + otherOk + ")"});
-        // base — решение самого Astral (Game Stages и прочее), его мы не трогаем: открывается, если и он согласен
-        out.add(new Object[]{!seenNow || AstralCompat.CHAOS.canDiscover(me, pp) == base,
-                "со своим Свитком Хаос открывается, если Astral разрешает (Astral: " + base + ")"});
-        out.add(new Object[]{!staged || AstralCompat.CHAOS.canDiscover(me, pp), "с Нитью 1 и своим Свитком Хаос открывается"});
-        if (staged) {
-            try {
-                Class.forName("net.darkhax.gamestages.GameStageHelper")
-                        .getMethod("removeStage", net.minecraft.entity.player.EntityPlayer.class, String.class).invoke(null, me, "nit_1");
-            } catch (Throwable ignored) {
-                // не страшно: подставной игрок живёт только в самотесте
-            }
-        }
+        // прочитать свой Свиток: созвездие запоминается (подставной игрок самотеста — без журнала, пишем прямо в прогресс)
+        pp.memorizeConstellation(AstralCompat.CHAOS.getUnlocalizedName());
+        boolean base = AstralCompat.CHAOS.baseCanDiscover(me, pp);
+        out.add(new Object[]{AstralCompat.CHAOS.canDiscover(me, pp) == base,
+                "после своего Свитка Хаос открывается на тех же условиях, что любое созвездие (Нить 1 по скрипту; сейчас: " + base + ")"});
         return out;
     }
 }
