@@ -68,6 +68,15 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         }
         boolean seen = pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
         out.add(new Object[]{seen == AstralCompat.CHAOS.canDiscover(me, pp), "без своего Свитка Хаос не открыть (видел: " + seen + ")"});
+        // созвездие Хаоса открывается с Нити 1 (скрипт сборки ставит этап nit_1): дать его подставному игроку на время проверки
+        boolean staged = false;
+        try {
+            Class<?> h = Class.forName("net.darkhax.gamestages.GameStageHelper");
+            h.getMethod("addStage", net.minecraft.entity.player.EntityPlayer.class, String.class).invoke(null, me, "nit_1");
+            staged = true;
+        } catch (Throwable ignored) {
+            // без Game Stages этапов нет, Хаос открывается как есть
+        }
         boolean mem = hellfirepvp.astralsorcery.common.data.research.ResearchManager.memorizeConstellation(AstralCompat.CHAOS, me);
         pp = hellfirepvp.astralsorcery.common.data.research.ResearchManager.getProgress(me, net.minecraftforge.fml.relauncher.Side.SERVER);
         boolean seenNow = pp != null && pp.getSeenConstellations().contains(AstralCompat.CHAOS.getUnlocalizedName());
@@ -81,6 +90,15 @@ public class ChaosPaperRecipe extends ShapelessOreRecipe {
         // base — решение самого Astral (Game Stages и прочее), его мы не трогаем: открывается, если и он согласен
         out.add(new Object[]{!seenNow || AstralCompat.CHAOS.canDiscover(me, pp) == base,
                 "со своим Свитком Хаос открывается, если Astral разрешает (Astral: " + base + ")"});
+        out.add(new Object[]{!staged || AstralCompat.CHAOS.canDiscover(me, pp), "с Нитью 1 и своим Свитком Хаос открывается"});
+        if (staged) {
+            try {
+                Class.forName("net.darkhax.gamestages.GameStageHelper")
+                        .getMethod("removeStage", net.minecraft.entity.player.EntityPlayer.class, String.class).invoke(null, me, "nit_1");
+            } catch (Throwable ignored) {
+                // не страшно: подставной игрок живёт только в самотесте
+            }
+        }
         return out;
     }
 }
