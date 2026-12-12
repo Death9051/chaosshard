@@ -32,6 +32,14 @@ public final class AstralCompat {
         MinecraftForge.EVENT_BUS.register(ChaosLink.class);
     }
 
+    /** Свиток созвездия Хаоса: крафт своей рукой (пустой Свиток Хаос не вытягивает). */
+    @SubscribeEvent
+    public void onRecipes(net.minecraftforge.event.RegistryEvent.Register<net.minecraft.item.crafting.IRecipe> event) {
+        if (ChaosConfig.stars.enabled && net.minecraft.item.Item.getByNameOrId("astralsorcery:itemcraftingcomponent") != null) {
+            event.getRegistry().register(new ChaosPaperRecipe());
+        }
+    }
+
     @SubscribeEvent
     public void onConstellationRegister(APIRegistryEvent.ConstellationRegister event) {
         if (!ChaosConfig.stars.enabled) {

@@ -3,6 +3,8 @@ package ru.death.chaosshard.stars;
 import hellfirepvp.astralsorcery.common.constellation.ConstellationBase;
 import hellfirepvp.astralsorcery.common.constellation.distribution.WorldSkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
+import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 
 import java.awt.Color;
@@ -34,6 +36,15 @@ public class ChaosConstellation extends ConstellationBase.WeakSpecial {
             StarLocation star = addStar(tip[0], tip[1]);
             addConnection(center, star);
         }
+    }
+
+    /**
+     * Созвездие новое, в записях смертных его нет: пустой Свиток созвездия его не вытянет.
+     * Открыть его можно только своим Свитком (крафт), после этого — дорисовать в телескопе как обычно.
+     */
+    @Override
+    public boolean canDiscover(EntityPlayer player, PlayerProgress progress) {
+        return progress != null && progress.getSeenConstellations().contains(getUnlocalizedName()) && super.canDiscover(player, progress);
     }
 
     @Override

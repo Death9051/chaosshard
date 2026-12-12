@@ -49,7 +49,7 @@ astralsorcery.constellation.chaos.ritual=Ритуал Хаоса ещё не о�
 astralsorcery.constellation.chaos.capeeffect=Мантия, настроенная на Хаос, пока молчит.
 knowledge.astralsorcery.fragment.constellation.chaos.showup.name=Звезда Хаоса
 knowledge.astralsorcery.fragment.constellation.chaos.showup.bookmark=Появление
-knowledge.astralsorcery.fragment.constellation.chaos.showup.description=Созвездие Хаоса видно каждую ночь, в любом мире, где есть небо. Над Преддверием оно горит вместе со всеми созвездиями сразу.
+knowledge.astralsorcery.fragment.constellation.chaos.showup.description=Созвездие Хаоса видно каждую ночь, в любом мире, где есть небо. Над Преддверием оно горит вместе со всеми созвездиями сразу. В записях смертных его нет: пустой Свиток его не покажет, Свиток Хаоса пишут сами, из пергамента, Эссенции Хаоса и чернил.
 
 # Гримуар
 item.chaosshard.grimoire.name=Гримуар
