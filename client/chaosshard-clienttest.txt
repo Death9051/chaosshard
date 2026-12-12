@@ -42,8 +42,8 @@
   снимок: ct_32_hero_kneel.png
   снимок: ct_33_hero_light.png
   снимок: ct_34_hero_dissolve.png
-  рядом лежит: chaosshard:kael_blade 23 131 -39
-  рядом лежит: chaosshard:hero_echo 25 131 -38
+  рядом лежит: chaosshard:kael_blade 23 131 -40
+  рядом лежит: chaosshard:hero_echo 24 131 -38
   [OK]   Светоч растаял
   [OK]   клинок Каэля выпал, когда он растаял
   [OK]   Светоч гаснет, а не исчезает сразу: irena
@@ -78,7 +78,7 @@
   снимок: ct_56_flesh_net.png
   снимок: ct_57_flesh_tree.png
   [OK]   веха «Костяной страж» до приписки скрыта от клиента (так BQ и рисовал «?»)
-  [FAIL] приписано достижений для окна квестов: 0
+  [OK]   приписано достижений для окна квестов: 4
   [OK]   chaosshard:m/servant_bone → значок minecraft:skull, «Костяной страж», «Призвать Костяного стража»
   [OK]   chaosshard:m/star_pump → значок chaosshard:star_pump, «Звёздный насос», «Набрать первое ведро из Звёздного насоса»
   [OK]   chaosshard:m/challenge_endless → значок chaosshard:challenge_sphere, «Десятая волна», «Отбить 10 волн в бесконечном Вызове»
@@ -87,4 +87,4 @@
   [OK]   повторный вызов ничего не дублирует
   снимок: ct_58_advancements.png
 
-Итого: пройдено 35, провалено 1
+Итого: пройдено 36, провалено 0
