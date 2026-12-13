@@ -737,6 +737,26 @@ public class ClientTest {
                 step++;
                 return;
             case 76: {
+                if (netPhase > 0) {
+                    // крупные планы: Корень и Отросток у генератора, потом Коконы
+                    netPhase++;
+                    if (netPhase == 2) {
+                        onServer((s2, w2, p2) -> p2.connection.setPlayerLocation(netAt.getX() - 2.3, netAt.getY() + 0.6, netAt.getZ() + 2.4, 150F, 28F));
+                        wait = 25;
+                    } else if (netPhase == 3) {
+                        shot = "51b_core_links";
+                        wait = 5;
+                    } else if (netPhase == 4) {
+                        onServer((s2, w2, p2) -> p2.connection.setPlayerLocation(netAt.getX() + 3.0, netAt.getY() + 0.8, netAt.getZ() + 2.6, 170F, 25F));
+                        wait = 25;
+                    } else {
+                        shot = "51c_cocoon_dock";
+                        wait = 5;
+                        step++;
+                    }
+                    return;
+                }
+                netPhase = 1;
                 net.minecraft.world.World cw = mc.world;
                 IBlockState root = cw.getBlockState(netAt.add(-4, 0, 0)).getActualState(cw, netAt.add(-4, 0, 0));
                 IBlockState sprout = cw.getBlockState(netAt.add(-3, 1, 0)).getActualState(cw, netAt.add(-3, 1, 0));
@@ -755,7 +775,6 @@ public class ClientTest {
                 check(bb.maxX > 0.99 && bb.minX > 0.2, "рамка Корня: узел и отвод к генератору " + bb);
                 shot = "51_core_net";
                 wait = 5;
-                step++;
                 return;
             }
             case 77:
@@ -1228,6 +1247,7 @@ public class ClientTest {
     private volatile int merchantId = -1;
     private volatile BlockPos altarAt = BlockPos.ORIGIN;
     private volatile BlockPos netAt = BlockPos.ORIGIN;
+    private int netPhase;
     private volatile BlockPos merchantAt = BlockPos.ORIGIN;
 
     private void heroGone(IntegratedServer s, WorldServer w, EntityPlayerMP p) {
