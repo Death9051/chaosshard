@@ -42,8 +42,8 @@
   снимок: ct_32_hero_kneel.png
   снимок: ct_33_hero_light.png
   снимок: ct_34_hero_dissolve.png
-  рядом лежит: chaosshard:kael_blade 23 131 -38
-  рядом лежит: chaosshard:hero_echo 24 131 -38
+  рядом лежит: chaosshard:kael_blade 25 131 -39
+  рядом лежит: chaosshard:hero_echo 23 131 -38
   [OK]   Светоч растаял
   [OK]   клинок Каэля выпал, когда он растаял
   [OK]   Светоч гаснет, а не исчезает сразу: irena
@@ -75,6 +75,8 @@
   [OK]   Коконы состыкованы: chaosshard:core_cocoon[east=true,fill=0,north=false,south=false,up=false,west=false] / chaosshard:core_cocoon[east=false,fill=0,north=false,south=false,up=true,west=true]
   [OK]   рамка Корня: узел и отвод к генератору box[0.28125, 0.1875, 0.1875 -> 1.0, 0.8125, 0.8125]
   снимок: ct_51_core_net.png
+  снимок: ct_51b_core_links.png
+  снимок: ct_51c_cocoon_dock.png
   [OK]   окно жука открыто: GuiCarrierBeetle
   снимок: ct_52_beetle_gui.png
   снимок: ct_53_zhilodrev.png
