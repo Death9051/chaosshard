@@ -18,15 +18,33 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class BlockCocoon extends BlockNetNode {
 
     public static final PropertyInteger FILL = PropertyInteger.create("fill", 0, 4);
+    /** Стык с соседним Коконом: по сторонам и сверху (нижний Кокон тянет трубку к верхнему). */
+    public static final net.minecraft.block.properties.PropertyBool NORTH = net.minecraft.block.properties.PropertyBool.create("north");
+    public static final net.minecraft.block.properties.PropertyBool EAST = net.minecraft.block.properties.PropertyBool.create("east");
+    public static final net.minecraft.block.properties.PropertyBool SOUTH = net.minecraft.block.properties.PropertyBool.create("south");
+    public static final net.minecraft.block.properties.PropertyBool WEST = net.minecraft.block.properties.PropertyBool.create("west");
+    public static final net.minecraft.block.properties.PropertyBool UP = net.minecraft.block.properties.PropertyBool.create("up");
 
     public BlockCocoon() {
         super(Kind.COCOON);
-        setDefaultState(blockState.getBaseState().withProperty(FILL, 0));
+        setDefaultState(blockState.getBaseState().withProperty(FILL, 0).withProperty(NORTH, false).withProperty(EAST, false)
+                .withProperty(SOUTH, false).withProperty(WEST, false).withProperty(UP, false));
     }
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FILL);
+        return new BlockStateContainer(this, FILL, NORTH, EAST, SOUTH, WEST, UP);
+    }
+
+    @Override
+    public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
+        return state.withProperty(NORTH, dock(world, pos, EnumFacing.NORTH)).withProperty(EAST, dock(world, pos, EnumFacing.EAST))
+                .withProperty(SOUTH, dock(world, pos, EnumFacing.SOUTH)).withProperty(WEST, dock(world, pos, EnumFacing.WEST))
+                .withProperty(UP, dock(world, pos, EnumFacing.UP));
+    }
+
+    private boolean dock(IBlockAccess world, BlockPos pos, EnumFacing f) {
+        return world.getBlockState(pos.offset(f)).getBlock() == this;
     }
 
     @Override

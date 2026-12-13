@@ -2,6 +2,8 @@ package ru.death.chaosshard.client;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
@@ -711,9 +713,15 @@ public class ClientTest {
                         w2.setBlockState(c.add(dx, -1, dz), net.minecraft.init.Blocks.STONE.getDefaultState(), 2);
                         for (int dy = 0; dy < 5; dy++) w2.setBlockToAir(c.add(dx, dy, dz));
                     }
-                    w2.setBlockState(c.add(-3, 0, 0), ru.death.chaosshard.init.ModBlocks.CORE_ROOT.getDefaultState(), 3);
+                    // Корень сбоку от генератора и Отросток на нём (отводы со шляпками), одинокий Корень врастает в пол
+                    w2.setBlockState(c.add(-3, 0, 0), ru.death.chaosshard.init.ModBlocks.DEFILED_GENERATOR.getDefaultState(), 3);
+                    w2.setBlockState(c.add(-4, 0, 0), ru.death.chaosshard.init.ModBlocks.CORE_ROOT.getDefaultState(), 3);
                     w2.setBlockState(c.add(-3, 1, 0), ru.death.chaosshard.init.ModBlocks.CORE_SPROUT.getDefaultState(), 3);
+                    w2.setBlockState(c.add(-2, 0, 1), ru.death.chaosshard.init.ModBlocks.CORE_ROOT.getDefaultState(), 3);
+                    // три Кокона срослись: двое рядом и один сверху
+                    w2.setBlockState(c.add(2, 0, 0), ru.death.chaosshard.init.ModBlocks.CORE_COCOON.getDefaultState(), 3);
                     w2.setBlockState(c.add(3, 0, 0), ru.death.chaosshard.init.ModBlocks.CORE_COCOON.getDefaultState(), 3);
+                    w2.setBlockState(c.add(3, 1, 0), ru.death.chaosshard.init.ModBlocks.CORE_COCOON.getDefaultState(), 3);
                     w2.setBlockState(c.add(0, 1, 0), net.minecraft.init.Blocks.CHEST.getDefaultState(), 3);
                     w2.setBlockState(c.add(0, 0, 0), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
                     for (net.minecraft.util.EnumFacing f : new net.minecraft.util.EnumFacing[]{net.minecraft.util.EnumFacing.UP, net.minecraft.util.EnumFacing.SOUTH, net.minecraft.util.EnumFacing.EAST, net.minecraft.util.EnumFacing.WEST}) {
@@ -728,11 +736,28 @@ public class ClientTest {
                 wait = 40;
                 step++;
                 return;
-            case 76:
+            case 76: {
+                net.minecraft.world.World cw = mc.world;
+                IBlockState root = cw.getBlockState(netAt.add(-4, 0, 0)).getActualState(cw, netAt.add(-4, 0, 0));
+                IBlockState sprout = cw.getBlockState(netAt.add(-3, 1, 0)).getActualState(cw, netAt.add(-3, 1, 0));
+                IBlockState lone = cw.getBlockState(netAt.add(-2, 0, 1)).getActualState(cw, netAt.add(-2, 0, 1));
+                IBlockState coc = cw.getBlockState(netAt.add(2, 0, 0)).getActualState(cw, netAt.add(2, 0, 0));
+                IBlockState cocR = cw.getBlockState(netAt.add(3, 0, 0)).getActualState(cw, netAt.add(3, 0, 0));
+                check(root.getValue(ru.death.chaosshard.core.BlockNetLink.SIDE[EnumFacing.EAST.getIndex()])
+                        && !root.getValue(ru.death.chaosshard.core.BlockNetLink.SIDE[EnumFacing.WEST.getIndex()]), "Корень тянет отвод к генератору и только к нему: " + root);
+                check(sprout.getValue(ru.death.chaosshard.core.BlockNetLink.SIDE[EnumFacing.DOWN.getIndex()]), "Отросток тянет отвод вниз к генератору: " + sprout);
+                boolean none = true;
+                for (EnumFacing f : EnumFacing.VALUES) none &= !lone.getValue(ru.death.chaosshard.core.BlockNetLink.SIDE[f.getIndex()]);
+                check(none, "у одинокого Корня отводов нет (в модели он врастает в пол)");
+                check(coc.getValue(ru.death.chaosshard.core.BlockCocoon.EAST) && cocR.getValue(ru.death.chaosshard.core.BlockCocoon.WEST)
+                        && cocR.getValue(ru.death.chaosshard.core.BlockCocoon.UP) && !coc.getValue(ru.death.chaosshard.core.BlockCocoon.UP), "Коконы состыкованы: " + coc + " / " + cocR);
+                AxisAlignedBB bb = cw.getBlockState(netAt.add(-4, 0, 0)).getBoundingBox(cw, netAt.add(-4, 0, 0));
+                check(bb.maxX > 0.99 && bb.minX > 0.2, "рамка Корня: узел и отвод к генератору " + bb);
                 shot = "51_core_net";
                 wait = 5;
                 step++;
                 return;
+            }
             case 77:
                 onServer((s2, w2, p2) -> p2.openGui(ru.death.chaosshard.ChaosShard.INSTANCE, ru.death.chaosshard.heart.HeartGuiHandler.BEETLE,
                         w2, netAt.getX(), netAt.getY() + 2, netAt.getZ()));

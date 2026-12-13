@@ -1,0 +1,115 @@
+{
+ "parent": "block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "dock": "chaosshard:blocks/core_cocoon_dock",
+  "chitin": "chaosshard:blocks/core_cocoon_chitin",
+  "particle": "chaosshard:blocks/core_cocoon_chitin"
+ },
+ "elements": [
+  {
+   "from": [
+    6.2,
+    10.5,
+    6.2
+   ],
+   "to": [
+    9.8,
+    16,
+    9.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dock",
+     "rotation": 90
+    },
+    "south": {
+     "texture": "#dock",
+     "rotation": 90
+    },
+    "east": {
+     "texture": "#dock",
+     "rotation": 90
+    },
+    "west": {
+     "texture": "#dock",
+     "rotation": 90
+    },
+    "up": {
+     "texture": "#dock"
+    },
+    "down": {
+     "texture": "#dock"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    15.2,
+    5.5
+   ],
+   "to": [
+    10.5,
+    16,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "down": {
+     "texture": "#chitin",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    }
+   }
+  }
+ ]
+}

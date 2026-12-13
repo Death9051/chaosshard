@@ -1,19 +1,87 @@
 {
- "variants": {
-  "fill=0": {
-   "model": "chaosshard:core_cocoon_0"
+ "multipart": [
+  {
+   "when": {
+    "fill": "0"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_0"
+   }
   },
-  "fill=1": {
-   "model": "chaosshard:core_cocoon_1"
+  {
+   "when": {
+    "fill": "1"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_1"
+   }
   },
-  "fill=2": {
-   "model": "chaosshard:core_cocoon_2"
+  {
+   "when": {
+    "fill": "2"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_2"
+   }
   },
-  "fill=3": {
-   "model": "chaosshard:core_cocoon_3"
+  {
+   "when": {
+    "fill": "3"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_3"
+   }
   },
-  "fill=4": {
-   "model": "chaosshard:core_cocoon_4"
+  {
+   "when": {
+    "fill": "4"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_4"
+   }
+  },
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_dock"
+   }
+  },
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_dock",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_dock",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_dock",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "up": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_cocoon_dock_up"
+   }
   }
- }
+ ]
 }

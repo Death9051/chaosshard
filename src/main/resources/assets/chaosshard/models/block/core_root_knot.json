@@ -1,0 +1,84 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "knot": "chaosshard:blocks/core_root_knot",
+  "arm": "chaosshard:blocks/core_root_arm",
+  "cap": "chaosshard:blocks/core_root_cap",
+  "particle": "chaosshard:blocks/core_root_knot"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    5,
+    5
+   ],
+   "to": [
+    11,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#knot"
+    },
+    "south": {
+     "texture": "#knot"
+    },
+    "east": {
+     "texture": "#knot"
+    },
+    "west": {
+     "texture": "#knot"
+    },
+    "up": {
+     "texture": "#knot"
+    },
+    "down": {
+     "texture": "#knot"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    4.5,
+    5.5
+   ],
+   "to": [
+    10.5,
+    11.5,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#knot"
+    },
+    "south": {
+     "texture": "#knot"
+    },
+    "east": {
+     "texture": "#knot"
+    },
+    "west": {
+     "texture": "#knot"
+    },
+    "up": {
+     "texture": "#knot"
+    },
+    "down": {
+     "texture": "#knot"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   }
+  }
+ ]
+}

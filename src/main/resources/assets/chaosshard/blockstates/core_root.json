@@ -1,7 +1,76 @@
 {
- "variants": {
-  "normal": {
-   "model": "chaosshard:core_root"
+ "multipart": [
+  {
+   "apply": {
+    "model": "chaosshard:core_root_knot"
+   }
+  },
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm"
+   }
+  },
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "up": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "down": "true"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "north": "false",
+    "east": "false",
+    "south": "false",
+    "west": "false",
+    "up": "false",
+    "down": "false"
+   },
+   "apply": {
+    "model": "chaosshard:core_root_arm",
+    "x": 90
+   }
   }
- }
+ ]
 }
