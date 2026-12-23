@@ -1,7 +1,7 @@
 ---- Minecraft Crash Report ----
-// Everything's going to plan. No, really, that was supposed to happen.
+// I just don't know what went wrong :(
 
-Time: 12/23/26 11:50 AM
+Time: 12/23/26 11:57 AM
 Description: Unexpected error
 
 java.lang.NullPointerException: Unexpected error
@@ -34,7 +34,7 @@ Details:
 	Operating System: Linux (amd64) version 7.0.0-1020-azure
 	Java Version: 1.8.0_514, Azul Systems, Inc.
 	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Azul Systems, Inc.
-	Memory: 2543185504 bytes (2425 MB) / 2841640960 bytes (2710 MB) up to 5726797824 bytes (5461 MB)
+	Memory: 2597405328 bytes (2477 MB) / 2901934080 bytes (2767 MB) up to 5726797824 bytes (5461 MB)
 	JVM Flags: 2 total; -Xms1G -Xmx6G
 	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
 	FML: MCP 9.42 Powered by Forge 14.23.5.2847 10 mods loaded, 10 mods active
@@ -78,4 +78,4 @@ VBOs are available because OpenGL 1.5 is supported.
 	Resource Packs: OskolokHaosa-RU.zip
 	Current Language: Русский (Россия)
 	Profiler Position: N/A (disabled)
-	CPU: 4x AMD EPYC 9V74 80-Core Processor
+	CPU: 4x AMD EPYC 7763 64-Core Processor
