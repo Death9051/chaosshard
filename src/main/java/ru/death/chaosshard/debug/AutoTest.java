@@ -4853,7 +4853,63 @@ public final class AutoTest {
         section("Акт 5: столица и Король");
         step("столица встаёт: маяки, барьер, трон, место Разлома", () -> {
             capPos = ru.death.chaosshard.structure.OrderStructures.ground(ow, base.getX() + 260, base.getZ());
+            ru.death.chaosshard.structure.BlueprintPlacer.FAILED.clear();
+            long t0 = System.nanoTime();
             ru.death.chaosshard.structure.OrderStructureData.Entry e = ru.death.chaosshard.structure.OrderStructures.placeNow(ow, "capital", capPos, 0, 7L);
+            line("    столица построена за " + (System.nanoTime() - t0) / 1000000 + " мс");
+            check(ru.death.chaosshard.structure.BlueprintPlacer.FAILED.isEmpty(), "все блоки столицы разобраны " + ru.death.chaosshard.structure.BlueprintPlacer.FAILED);
+            for (long seed = 7; seed < 10; seed++) {
+                List<String> bad = new ru.death.chaosshard.structure.bp.BlueprintCheck(ru.death.chaosshard.structure.bp.Capital.build(new java.util.Random(seed)))
+                        .from(0, 1, -ru.death.chaosshard.structure.bp.Capital.H - 1).problems();
+                check(bad.isEmpty(), "столица (зерно " + seed + "): всё проходимо, пустот и дыр в стенах нет " + bad);
+            }
+            // проверка умеет ловить: дыра в стене замка и пустота в городской стене
+            ru.death.chaosshard.structure.bp.Blueprint broken = ru.death.chaosshard.structure.bp.Capital.build(new java.util.Random(7));
+            broken.clear(20, 5, 27);
+            broken.clear(30, 5, 58);
+            check(new ru.death.chaosshard.structure.bp.BlueprintCheck(broken).from(0, 1, -ru.death.chaosshard.structure.bp.Capital.H - 1).problems().size() == 2,
+                    "испорченный чертёж проверка замечает");
+            ru.death.chaosshard.structure.bp.Blueprint cbp = ru.death.chaosshard.structure.bp.Capital.build(new java.util.Random(7));
+            int wrong = 0;
+            for (Map.Entry<Long, String> be : cbp.blocks.entrySet()) {
+                BlockPos bp = capPos.add(ru.death.chaosshard.structure.bp.Blueprint.kx(be.getKey()), ru.death.chaosshard.structure.bp.Blueprint.ky(be.getKey()),
+                        ru.death.chaosshard.structure.bp.Blueprint.kz(be.getKey()));
+                net.minecraft.block.Block want = ru.death.chaosshard.structure.BlueprintPlacer.parse(be.getValue()).getBlock(), is = ow.getBlockState(bp).getBlock();
+                if (want != is && is != ModBlocks.ORDER_BEACON && !(want == net.minecraft.init.Blocks.WATER || is == net.minecraft.init.Blocks.FLOWING_WATER)
+                        && !(want == net.minecraft.init.Blocks.GRASS && is == net.minecraft.init.Blocks.DIRT)) {
+                    if (wrong++ < 8) line("      " + bp.subtract(capPos) + ": ждали " + be.getValue() + ", стоит " + is.getRegistryName());
+                }
+            }
+            check(wrong == 0, "столица в мире совпадает с чертежом, расхождений " + wrong);
+            AxisAlignedBB cityBox = new AxisAlignedBB(capPos).grow(70, 60, 70);
+            int[] kinds = new int[5];
+            for (ru.death.chaosshard.structure.EntityOrderKnight k : ow.getEntitiesWithinAABB(ru.death.chaosshard.structure.EntityOrderKnight.class, cityBox)) {
+                kinds[k.variant()]++;
+            }
+            check(kinds[3] >= 15 && kinds[4] >= 14 && kinds[0] >= 9 && kinds[1] >= 5, "городских стражников " + kinds[3] + ", гвардейцев " + kinds[4]
+                    + ", рыцарей Ордена " + kinds[0] + ", капитанов " + kinds[1]);
+            List<net.minecraft.entity.passive.EntityVillager> folk = ow.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityVillager.class, cityBox,
+                    x -> x.getTags().contains(ru.death.chaosshard.act5.CapitalLife.CITIZEN));
+            check(folk.size() >= 30, "горожан: " + folk.size());
+            net.minecraft.entity.monster.EntityIronGolem golem = new net.minecraft.entity.monster.EntityIronGolem(ow);
+            golem.setPosition(capPos.getX() + 2.5, capPos.getY() + 1, capPos.getZ() - 5.5);
+            check(!ow.spawnEntity(golem), "железный голем сам в столице не появляется");
+            golem.setDead();
+            if (!folk.isEmpty()) {
+                // тревога: вытащенный на улицу горожанин бежит домой
+                net.minecraft.entity.passive.EntityVillager v = folk.get(0);
+                BlockPos home = BlockPos.fromLong(v.getEntityData().getLong("ChaosHome"));
+                boolean path = false;
+                for (net.minecraft.entity.passive.EntityVillager f : folk) {
+                    BlockPos fh = BlockPos.fromLong(f.getEntityData().getLong("ChaosHome"));
+                    if (fh.getY() == capPos.getY() + 1 && Math.abs(fh.getX() - capPos.getX()) < 50) { v = f; home = fh; break; }
+                }
+                v.setPosition(home.getX() + 0.5, home.getY(), home.getZ() + (home.getZ() < capPos.getZ() - 40 ? 7.5 : -6.5));
+                v.onGround = true;
+                ru.death.chaosshard.act5.CapitalLife.people(ow, true);
+                path = !v.getNavigator().noPath() || v.getDistanceSq(home) <= 4;
+                check(path, "в тревогу горожанин идёт домой: " + v.getPosition() + " → " + home);
+            }
             ru.death.chaosshard.act5.CapitalData cd = ru.death.chaosshard.act5.CapitalData.get(ow);
             check(e != null && cd.state == ru.death.chaosshard.act5.CapitalData.STANDING, "столица встала");
             check(cd.beacons.size() == 4 && ru.death.chaosshard.act5.Crown.lit(ow) == 4, "маяков горит: " + ru.death.chaosshard.act5.Crown.lit(ow) + " из " + cd.beacons.size());
@@ -4919,7 +4975,11 @@ public final class AutoTest {
                     x -> x.getItem().getItem() == ru.death.chaosshard.init.ModItems.RIFT_KEY).isEmpty();
             check(key, "Ключ Разлома упал");
             for (ru.death.chaosshard.structure.EntityOrderKnight x : ow.getEntitiesWithinAABB(ru.death.chaosshard.structure.EntityOrderKnight.class,
-                    new AxisAlignedBB(capPos).grow(48, 32, 48))) {
+                    new AxisAlignedBB(capPos).grow(80, 64, 80))) {
+                x.setDead();
+            }
+            for (net.minecraft.entity.passive.EntityVillager x : ow.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityVillager.class,
+                    new AxisAlignedBB(capPos).grow(100, 64, 100))) {
                 x.setDead();
             }
             me.setPosition(base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5);

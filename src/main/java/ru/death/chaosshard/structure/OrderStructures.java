@@ -120,8 +120,8 @@ public class OrderStructures implements IWorldGenerator {
         }
         OrderStructureData data = OrderStructureData.get(world);
         for (OrderStructureData.Entry e : data.entries) {
-            if (e.state != OrderStructureData.PLANNED) {
-                continue;
+            if (e.state != OrderStructureData.PLANNED || e.name.equals("capital")) {
+                continue;   // столицу заранее готовит CapitalLife: она слишком велика для видимых чанков
             }
             Blueprint b = Structures.build(e.name, new Random(e.seed));
             int r = reach(b) + 2;
@@ -134,7 +134,7 @@ public class OrderStructures implements IWorldGenerator {
     }
 
     /** Все чанки области загружены и уже заселены (деревья, руды) — иначе позже прорастут сквозь постройку. */
-    static boolean populated(World world, int x0, int z0, int x1, int z1) {
+    public static boolean populated(World world, int x0, int z0, int x1, int z1) {
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
             for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
                 net.minecraft.world.chunk.Chunk c = world.getChunkProvider().getLoadedChunk(cx, cz);
@@ -157,12 +157,14 @@ public class OrderStructures implements IWorldGenerator {
     }
 
     /** Найти землю, проверить ровность и воду, поставить. */
-    static boolean tryPlace(WorldServer world, OrderStructureData data, OrderStructureData.Entry e, Blueprint b) {
-        int r = Math.min(reach(b), 12);
+    public static boolean tryPlace(WorldServer world, OrderStructureData data, OrderStructureData.Entry e, Blueprint b) {
+        boolean city = e.name.equals("capital");
+        int r = Math.min(reach(b), city ? 60 : 12);
         List<Integer> hs = new ArrayList<>();
         int water = 0, samples = 0;
-        for (int dx = -r; dx <= r; dx += Math.max(1, r / 3)) {
-            for (int dz = -r; dz <= r; dz += Math.max(1, r / 3)) {
+        int stepBy = Math.max(1, city ? 10 : r / 3);
+        for (int dx = -r; dx <= r; dx += stepBy) {
+            for (int dz = -r; dz <= r; dz += stepBy) {
                 BlockPos top = ground(world, e.x + dx, e.z + dz);
                 samples++;
                 if (world.getBlockState(top.down()).getMaterial().isLiquid()) {
@@ -233,15 +235,26 @@ public class OrderStructures implements IWorldGenerator {
             }
         }
         if ("capital".equals(e.name)) {
+            ru.death.chaosshard.act5.CapitalLife.road(world, o, e.rot);
+            ru.death.chaosshard.act5.CapitalLife.settle(world, o, e.rot, b);
             ru.death.chaosshard.act5.Crown.placed(world, e, b);
         }
         for (Blueprint.Mark m : b.guards) {
             BlockPos p = BlueprintPlacer.at(o, m.x, m.y, m.z, e.rot);
-            spawn(world, p, "order_captain".equals(m.kind) ? EntityOrderKnight.CAPTAIN : EntityOrderKnight.GUARD, o, e.id);
+            spawn(world, p, guardVariant(m.kind), o, e.id);
         }
         e.state = OrderStructureData.PLACED;
         data.markDirty();
         ChaosShard.LOG.info("Постройка Ордена {} встала: {} {} {}", e.name, e.x, e.y, e.z);
+    }
+
+    static int guardVariant(String kind) {
+        switch (kind) {
+            case "order_captain": return EntityOrderKnight.CAPTAIN;
+            case "city_watch": return EntityOrderKnight.WATCH;
+            case "royal_guard": return EntityOrderKnight.ROYAL;
+            default: return EntityOrderKnight.GUARD;
+        }
     }
 
     static EntityOrderKnight spawn(WorldServer world, BlockPos p, int variant, BlockPos home, long id) {

@@ -103,6 +103,7 @@ public final class Crown {
         d.z = o.getZ();
         d.beacons.clear();
         d.beacons.addAll(e.beams);
+        d.out.clear();
         d.barrier.clear();
         for (Blueprint.Mark m : b.marks) {
             BlockPos p = BlueprintPlacer.at(o, m.x, m.y, m.z, e.rot);
@@ -125,8 +126,16 @@ public final class Crown {
     /** Сколько маяков ещё горит. */
     public static int lit(World w) {
         int n = 0;
-        for (BlockPos p : CapitalData.get(w).beacons) {
-            TileEntity te = w.isBlockLoaded(p) ? w.getTileEntity(p) : null;
+        CapitalData d = CapitalData.get(w);
+        for (BlockPos p : d.beacons) {
+            if (d.out.contains(p)) {
+                continue;
+            }
+            if (!w.isBlockLoaded(p)) {
+                n++;   // город больше видимых чанков: непогашенный маяк за их краем всё ещё горит
+                continue;
+            }
+            TileEntity te = w.getTileEntity(p);
             if (te instanceof TileOrderBeacon && ((TileOrderBeacon) te).lit) {
                 n++;
             }
@@ -165,6 +174,8 @@ public final class Crown {
             held.shrink(need);
         }
         ((TileOrderBeacon) te).setLit(false);
+        CapitalData.get(w).out.add(pos);
+        CapitalData.get(w).markDirty();
         WorldServer ws = (WorldServer) w;
         ws.spawnParticle(EnumParticleTypes.SMOKE_LARGE, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 60, 0.4, 1.5, 0.4, 0.05);
         ws.spawnParticle(EnumParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 80, 0.5, 0.5, 0.5, 1.0);
@@ -215,7 +226,7 @@ public final class Crown {
         k = new EntityKing(ws);
         k.setup();
         k.setLocationAndAngles(d.king.getX() + 0.5, d.king.getY(), d.king.getZ() + 0.5, 180, 0);
-        k.setHomePosAndDistance(d.king, 14);
+        k.setHomePosAndDistance(d.king, 16);
         k.scripted = !d.introShown;
         ws.spawnEntity(k);
         d.kingSpawned = true;
@@ -300,7 +311,7 @@ public final class Crown {
             int n = lit(ws);
             if (n > 0) {
                 int r = ru.death.chaosshard.structure.bp.Capital.H + 8;
-                for (EntityOrderKnight k : ws.getEntitiesWithinAABB(EntityOrderKnight.class, new AxisAlignedBB(d.center()).grow(r, 32, r),
+                for (EntityOrderKnight k : ws.getEntitiesWithinAABB(EntityOrderKnight.class, new AxisAlignedBB(d.center()).grow(r, 48, r),
                         x -> x.isEntityAlive() && !ru.death.chaosshard.servant.Servants.isServant(x))) {
                     k.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 60, n >= 3 ? 1 : 0, true, false));
                     if (n >= 2) {

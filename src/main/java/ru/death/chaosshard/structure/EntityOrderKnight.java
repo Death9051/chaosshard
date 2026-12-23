@@ -45,12 +45,13 @@ import javax.annotation.Nullable;
 
 /**
  * Стража Ордена в постройках Лучезарии: человек в латах.
- * Вид: 0 — страж, 1 — капитан, 2 — Хранитель святилища (босс с полосой здоровья).
+ * Вид: 0 — страж, 1 — капитан, 2 — Хранитель святилища (босс с полосой здоровья),
+ * 3 — городской стражник столицы, 4 — королевский гвардеец.
  * Нападает только на игроков и их слуг; жителей не трогает, на солнце не горит, не исчезает.
  */
 public class EntityOrderKnight extends EntityMob {
 
-    public static final int GUARD = 0, CAPTAIN = 1, KEEPER = 2;
+    public static final int GUARD = 0, CAPTAIN = 1, KEEPER = 2, WATCH = 3, ROYAL = 4;
     public static final String TAG = "chaosshard_order";
     private static final DataParameter<Integer> VARIANT = EntityDataManager.createKey(EntityOrderKnight.class, DataSerializers.VARINT);
 
@@ -95,6 +96,19 @@ public class EntityOrderKnight extends EntityMob {
                 getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
                 experienceValue = 150;
                 bossInfo.setVisible(true);
+                break;
+            case WATCH:
+                hp = 26; dmg = 4; armor = 3;
+                setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                setCustomNameTag(new TextComponentTranslation("entity.chaosshard.city_watch.name").getUnformattedText());
+                experienceValue = 8;
+                break;
+            case ROYAL:
+                hp = 48; dmg = 7; armor = 8;
+                setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                setItemStackToSlot(EntityEquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                setCustomNameTag(TextFormatting.RED + new TextComponentTranslation("entity.chaosshard.royal_guard.name").getUnformattedText());
+                experienceValue = 18;
                 break;
             default:
                 hp = 32; dmg = 5; armor = 4;

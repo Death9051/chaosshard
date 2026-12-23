@@ -1198,6 +1198,8 @@ advancement.chaosshard.m.village_patron.desc=Place a Patron Sigil in a village
 
 # Order structures in Luchezariya
 entity.chaosshard.order_knight.name=Order Guard
+entity.chaosshard.city_watch.name=City Watchman
+entity.chaosshard.royal_guard.name=Royal Guard
 entity.chaosshard.order_captain.name=Order Captain
 entity.chaosshard.order_keeper.name=Sanctum Keeper
 tile.chaosshard.order_beacon.name=Order Beacon
@@ -1625,7 +1627,7 @@ item.chaosshard.ritual_sphere.anchor_reshape.name=Sphere of Reshaping
 item.chaosshard.ritual_sphere.anchor_alpha.name=Sphere of Evolution
 chaosshard.crown.early=The Crown hides behind the Lightbearers. While one Pillar stands, the Omen is silent.
 chaosshard.crown.already=The capital is already known: X %s, Z %s — %s blocks.
-chaosshard.crown.found=The seals burned and showed the way. Capital of Luchezaria: X %s, Z %s — %s blocks. Walls, four towers with beacons, and a palace sealed by Light.
+chaosshard.crown.found=The seals burned and showed the way. Capital of Luchezaria: X %s, Z %s — %s blocks. A walled city, beacons on its four corner towers, and a castle sealed by Light.
 chaosshard.crown.beacon_guarded=The guards keep the light (%s nearby). Them first.
 chaosshard.crown.beacon_need=A beacon is snuffed with %s Chaos Essence in hand.
 chaosshard.crown.beacon_out=A beacon of Light went out: %s of %s.

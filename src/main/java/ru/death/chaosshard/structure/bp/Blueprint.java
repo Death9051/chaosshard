@@ -27,6 +27,11 @@ public class Blueprint {
     /** Столбы фундамента: под этими точками в мире добивается опора до грунта. */
     public final Map<Long, String> footings = new LinkedHashMap<>();
 
+    /** До этой высоты всё, чего нет в чертеже, расчищается (холмы на месте города). −1 — только зелень. */
+    public int clearTo = -1;
+    /** Цвет знамён (имя EnumDyeColor); null — как есть. */
+    public String banner;
+
     public static final class Mark {
         public final int x, y, z, facing;
         public final String kind;
@@ -212,5 +217,98 @@ public class Blueprint {
             b[5] = Math.max(b[5], z);
         }
         return b;
+    }
+
+    // ------------------------------------------------------------------ вставка с поворотом
+
+    /** Повернуть строку блока на rot×90° по часовой (facing, axis, lines). */
+    public static String turn(String id, int rot) {
+        int br = id.indexOf('[');
+        if ((rot & 3) == 0 || br < 0) {
+            return id;
+        }
+        String[] kv = id.substring(br + 1, id.length() - 1).split(",");
+        for (int i = 0; i < kv.length; i++) {
+            if (kv[i].startsWith("facing=")) {
+                String f = kv[i].substring(7);
+                for (int k = 0; k < (rot & 3); k++) {
+                    f = f.equals("north") ? "east" : f.equals("east") ? "south" : f.equals("south") ? "west" : f.equals("west") ? "north" : f;
+                }
+                kv[i] = "facing=" + f;
+            } else if ((rot & 1) == 1 && kv[i].equals("axis=x")) {
+                kv[i] = "axis=z";
+            } else if ((rot & 1) == 1 && kv[i].equals("axis=z")) {
+                kv[i] = "axis=x";
+            }
+        }
+        return id.substring(0, br + 1) + String.join(",", kv) + "]";
+    }
+
+    /** Вставить другой чертёж: центр в (cx, y, cz), поворот rot×90° по часовой. */
+    public void stamp(Blueprint s, int cx, int y0, int cz, int rot) {
+        for (Map.Entry<Long, String> e : s.blocks.entrySet()) {
+            int[] p = turned(kx(e.getKey()), kz(e.getKey()), rot);
+            set(cx + p[0], y0 + ky(e.getKey()), cz + p[1], turn(e.getValue(), rot));
+        }
+        for (Mark m : s.chests) {
+            int[] p = turned(m.x, m.z, rot);
+            chests.add(new Mark(cx + p[0], y0 + m.y, cz + p[1], m.facing + rot & 3, m.kind));
+        }
+        for (Mark m : s.guards) {
+            int[] p = turned(m.x, m.z, rot);
+            guard(cx + p[0], y0 + m.y, cz + p[1], m.kind);
+        }
+        for (Mark m : s.marks) {
+            int[] p = turned(m.x, m.z, rot);
+            mark(cx + p[0], y0 + m.y, cz + p[1], m.kind);
+        }
+    }
+
+    static int[] turned(int x, int z, int rot) {
+        for (int i = 0; i < (rot & 3); i++) {
+            int t = x;
+            x = -z;
+            z = t;
+        }
+        return new int[]{x, z};
+    }
+
+    static final int[][] DIR = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+
+    /**
+     * Лестничный марш из n ступеней от (x, y, z) в сторону dir (0 юг, 1 запад, 2 север, 3 восток), шириной w вправо по оси.
+     * Под ступенями сплошная кладка, над ними три блока воздуха (в том числе сквозь перекрытие).
+     */
+    public void flight(int x, int y, int z, int dir, int n, int w, String stair, String under) {
+        int dx = DIR[dir][0], dz = DIR[dir][1];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < w; j++) {
+                int px = x + dx * i + (dx == 0 ? j : 0), pz = z + dz * i + (dz == 0 ? j : 0);
+                for (int k = 0; k < i; k++) {
+                    set(px, y + k, pz, under);
+                }
+                set(px, y + i, pz, stair + "[facing=" + face(dir) + "]");
+                for (int k = 1; k <= 3; k++) {
+                    clear(px, y + i + k, pz);
+                }
+            }
+        }
+    }
+
+    /** Дверь в два блока; dir — куда смотрит. */
+    public void door(int x, int y, int z, int dir, String wood) {
+        set(x, y, z, "minecraft:" + wood + "_door[facing=" + face(dir) + ",half=lower,hinge=left]");
+        set(x, y + 1, z, "minecraft:" + wood + "_door[facing=" + face(dir) + ",half=upper,hinge=left]");
+    }
+
+    /** Кровать: изножье в (x, z), изголовье в сторону dir. */
+    public void bed(int x, int y, int z, int dir) {
+        set(x, y, z, "minecraft:bed[facing=" + face(dir) + ",part=foot]");
+        set(x + DIR[dir][0], y, z + DIR[dir][1], "minecraft:bed[facing=" + face(dir) + ",part=head]");
+    }
+
+    /** Факел на стене: светит в сторону dir, держится за блок с обратной стороны. */
+    public void torch(int x, int y, int z, int dir) {
+        set(x, y, z, "minecraft:torch[facing=" + face(dir) + "]");
     }
 }

@@ -1222,6 +1222,8 @@ advancement.chaosshard.m.village_patron.desc=Поставить Знак пок�
 
 # Постройки Ордена в Лучезарии
 entity.chaosshard.order_knight.name=Страж Ордена
+entity.chaosshard.city_watch.name=Городской стражник
+entity.chaosshard.royal_guard.name=Королевский гвардеец
 entity.chaosshard.order_captain.name=Капитан Ордена
 entity.chaosshard.order_keeper.name=Хранитель святилища
 tile.chaosshard.order_beacon.name=Светоч Ордена
@@ -1649,7 +1651,7 @@ item.chaosshard.ritual_sphere.anchor_reshape.name=Сфера перекройк�
 item.chaosshard.ritual_sphere.anchor_alpha.name=Сфера эволюции
 chaosshard.crown.early=Корона прячется за Светочами. Пока стоит хоть одна Опора, Знамение молчит.
 chaosshard.crown.already=Столица уже указана: X %s, Z %s, %s блоков.
-chaosshard.crown.found=Печати сгорели и показали путь. Столица Лучезарии: X %s, Z %s, %s блоков. Стены, четыре башни с маяками и дворец, закрытый Светом.
+chaosshard.crown.found=Печати сгорели и показали путь. Столица Лучезарии: X %s, Z %s, %s блоков. Город за стеной, маяки на четырёх угловых башнях и замок, закрытый Светом.
 chaosshard.crown.beacon_guarded=Стража держит свет (%s рядом). Сначала они.
 chaosshard.crown.beacon_need=Маяк гасят %s Эссенциями Хаоса в руке.
 chaosshard.crown.beacon_out=Маяк Света погас: %s из %s.

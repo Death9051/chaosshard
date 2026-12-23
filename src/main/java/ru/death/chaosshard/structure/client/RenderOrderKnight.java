@@ -15,7 +15,9 @@ public class RenderOrderKnight extends RenderBiped<EntityOrderKnight> {
     private static final ResourceLocation[] TEX = {
             new ResourceLocation(Tags.MOD_ID, "textures/entity/order/guard.png"),
             new ResourceLocation(Tags.MOD_ID, "textures/entity/order/captain.png"),
-            new ResourceLocation(Tags.MOD_ID, "textures/entity/order/keeper.png")};
+            new ResourceLocation(Tags.MOD_ID, "textures/entity/order/keeper.png"),
+            new ResourceLocation(Tags.MOD_ID, "textures/entity/order/watch.png"),
+            new ResourceLocation(Tags.MOD_ID, "textures/entity/order/royal.png")};
 
     public RenderOrderKnight(RenderManager rm) {
         super(rm, new ModelPlayer(0.0F, false), 0.5F);
@@ -24,7 +26,7 @@ public class RenderOrderKnight extends RenderBiped<EntityOrderKnight> {
 
     @Override
     protected ResourceLocation getEntityTexture(EntityOrderKnight e) {
-        return TEX[Math.max(0, Math.min(2, e.variant()))];
+        return TEX[Math.max(0, Math.min(TEX.length - 1, e.variant()))];
     }
 
     @Override

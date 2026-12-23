@@ -45,8 +45,8 @@ public final class KingScenes {
         Vec3d look = ke.subtract(eye).normalize();
         Cutscene s = new Cutscene("king", INTRO);
         // над городом: от ворот к куполу
-        s.cut(0, c.add(dKP.scale(40)).add(UP.scale(30)), c.add(UP.scale(8)))
-                .key(70, c.add(dKP.scale(22)).add(side.scale(10)).add(UP.scale(22)), k.add(UP.scale(6)))
+        s.cut(0, c.add(dKP.scale(88)).add(UP.scale(48)), c.add(UP.scale(8)))
+                .key(70, c.add(dKP.scale(34)).add(side.scale(14)).add(UP.scale(34)), k.add(UP.scale(12)))
                 // тронный зал: Король встаёт
                 .cut(72, k.add(dKP.scale(4.0)).add(side.scale(0.8)).add(UP.scale(1.6)), ke)
                 .key(150, k.add(dKP.scale(2.8)).add(side.scale(0.4)).add(UP.scale(2.0)), ke)

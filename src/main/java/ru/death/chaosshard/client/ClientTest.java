@@ -972,10 +972,52 @@ public class ClientTest {
                             + (a == null ? "нет" : a.getDisplay().getTitle().getUnformattedText()) + ")");
                 }
                 mc.displayGuiScreen(null);
-                finish();
+                mc.gameSettings.renderDistanceChunks = 12;
+                onServer((s2, w2, p2) -> {
+                    // столица целиком: город, улица, площадь, замок внутри
+                    w2.setWorldTime(6000);
+                    BlockPos at = ru.death.chaosshard.structure.OrderStructures.ground(w2, altarAt.getX() + 220, altarAt.getZ());
+                    long t0 = System.nanoTime();
+                    ru.death.chaosshard.structure.OrderStructures.placeNow(w2, "capital", at, 0, 7L);
+                    long ms = (System.nanoTime() - t0) / 1000000;
+                    mc.addScheduledTask(() -> line("  столица построена за " + ms + " мс"));
+                    capAt = at;
+                    p2.setGameType(net.minecraft.world.GameType.SPECTATOR);
+                    p2.connection.setPlayerLocation(at.getX() - 72, at.getY() + 66, at.getZ() - 92, -38F, 34F);
+                });
+                wait = 400;
                 step++;
                 return;
             }
+            case 102:
+            case 104:
+            case 106:
+            case 108:
+            case 110:
+            case 112:
+            case 114:
+                shot = "70_capital_" + (step - 102) / 2;
+                wait = 5;
+                step++;
+                return;
+            case 103:
+            case 105:
+            case 107:
+            case 109:
+            case 111:
+            case 113: {
+                // x, y, z от центра, поворот, наклон
+                float[][] v = {{0.5F, 3, -55, 0, -3}, {-9, 9, -38, -25, 18}, {0.5F, 6, -4, 0, -12}, {0.5F, 5.2F, 26, 0, -4}, {45.5F, 2.5F, 10, 0, -4}, {-12, 11.2F, 31, 160, 8}};
+                float[] q = v[(step - 103) / 2];
+                onServer((s2, w2, p2) -> p2.connection.setPlayerLocation(capAt.getX() + q[0], capAt.getY() + q[1], capAt.getZ() + q[2], q[3], q[4]));
+                wait = 160;
+                step++;
+                return;
+            }
+            case 115:
+                finish();
+                step++;
+                return;
             default:
         }
     }
@@ -1248,6 +1290,7 @@ public class ClientTest {
     private volatile BlockPos altarAt = BlockPos.ORIGIN;
     private volatile BlockPos netAt = BlockPos.ORIGIN;
     private int netPhase;
+    private volatile BlockPos capAt = BlockPos.ORIGIN;
     private volatile BlockPos merchantAt = BlockPos.ORIGIN;
 
     private void heroGone(IntegratedServer s, WorldServer w, EntityPlayerMP p) {

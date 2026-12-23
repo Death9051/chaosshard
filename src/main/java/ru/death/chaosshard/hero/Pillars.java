@@ -125,6 +125,8 @@ public class Pillars {
         double look = Math.toRadians(yaw);
         double lx = -Math.sin(look), lz = Math.cos(look);
         double base = Math.atan2(lz, lx);
+        boolean city = structure.equals("capital");
+        int[] rough = null;   // столице нужна равнина; если её нет, сойдёт любая суша
         for (int r = near; r <= far; r += 24) {
             int steps = Math.max(12, (int) (2 * Math.PI * r / 64));
             for (int i = 0; i < steps; i++) {
@@ -134,11 +136,15 @@ public class Pillars {
                 int x = at.getX() + (int) Math.round(Math.cos(a) * r);
                 int z = at.getZ() + (int) Math.round(Math.sin(a) * r);
                 if (fresh(cp, x, z, reach) && land(ws, x, z) && clearOfOthers(ws, x, z, spacing)) {
+                    if (city && !plain(ws, x, z)) {
+                        rough = rough == null ? new int[]{x, z} : rough;
+                        continue;
+                    }
                     return new int[]{x, z};
                 }
             }
         }
-        return null;
+        return rough;
     }
 
     /** Ирена: три монастыря вокруг её Опоры, тоже в нетронутых землях. */
@@ -282,6 +288,20 @@ public class Pillars {
                 Biome b = ws.getBiomeProvider().getBiome(new BlockPos(x + dx, 64, z + dz));
                 if (BiomeDictionary.hasType(b, BiomeDictionary.Type.OCEAN) || BiomeDictionary.hasType(b, BiomeDictionary.Type.RIVER)
                         || BiomeDictionary.hasType(b, BiomeDictionary.Type.BEACH) || BiomeDictionary.hasType(b, BiomeDictionary.Type.WATER)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Ровная ли земля под целый город: без воды и гор на всей площади. */
+    static boolean plain(WorldServer ws, int x, int z) {
+        for (int dx = -72; dx <= 72; dx += 24) {
+            for (int dz = -72; dz <= 72; dz += 24) {
+                Biome b = ws.getBiomeProvider().getBiome(new BlockPos(x + dx, 64, z + dz));
+                if (b.getBaseHeight() < 0 || b.getBaseHeight() > 0.5F || b.getHeightVariation() > 0.25F
+                        || BiomeDictionary.hasType(b, BiomeDictionary.Type.WATER) || BiomeDictionary.hasType(b, BiomeDictionary.Type.MOUNTAIN)) {
                     return false;
                 }
             }

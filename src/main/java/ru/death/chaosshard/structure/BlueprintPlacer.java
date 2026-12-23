@@ -107,13 +107,13 @@ public final class BlueprintPlacer {
         }
         for (long k : columns) {
             int x = Blueprint.kx(k), z = Blueprint.kz(k);
-            for (int y = 0; y <= bb[4] + 2; y++) {
+            for (int y = 0; y <= Math.max(bb[4] + 2, b.clearTo); y++) {
                 BlockPos p = at(origin, x, y, z, rot);
                 IBlockState s = world.getBlockState(p);
                 if (!s.getBlock().isAir(s, world, p) && !b.blocks.containsKey(Blueprint.key(x, y, z))) {
                     Material m = s.getMaterial();
                     if (m == Material.LEAVES || m == Material.WOOD || m == Material.PLANTS || m == Material.VINE
-                            || m == Material.SNOW || m.isReplaceable() || y <= 2) {
+                            || m == Material.SNOW || m.isReplaceable() || y <= Math.max(2, b.clearTo)) {
                         world.setBlockState(p, Blocks.AIR.getDefaultState(), 2);
                     }
                 }
@@ -136,6 +136,13 @@ public final class BlueprintPlacer {
             BlockPos p = at(origin, Blueprint.kx(k), Blueprint.ky(k), Blueprint.kz(k), rot);
             IBlockState st = parse(e.getValue()).withRotation(rotation);
             world.setBlockState(p, st, 2);
+            if (b.banner != null && st.getBlock() instanceof net.minecraft.block.BlockBanner) {
+                TileEntity te = world.getTileEntity(p);
+                if (te instanceof net.minecraft.tileentity.TileEntityBanner) {
+                    ((net.minecraft.tileentity.TileEntityBanner) te).setItemValues(net.minecraft.item.ItemBanner.makeBanner(
+                            net.minecraft.item.EnumDyeColor.valueOf(b.banner), null), false);
+                }
+            }
         }
         // опоры: от нижнего слоя вниз до твёрдого грунта (не глубже 24)
         for (Map.Entry<Long, String> e : b.footings.entrySet()) {

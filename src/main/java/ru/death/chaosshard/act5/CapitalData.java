@@ -22,6 +22,8 @@ public class CapitalData extends WorldSavedData {
     public int x, y, z;
     public final List<BlockPos> beacons = new ArrayList<>();
     public final List<BlockPos> barrier = new ArrayList<>();
+    /** Погашенные маяки: их чанк может быть не загружен, а помнить надо. */
+    public final java.util.Set<BlockPos> out = new java.util.HashSet<>();
     public BlockPos king, rift;
     public boolean kingSpawned, introShown, riftOpen;
 
@@ -70,6 +72,10 @@ public class CapitalData extends WorldSavedData {
         z = tag.getInteger("Z");
         read(tag.getTagList("Beacons", 4), beacons);
         read(tag.getTagList("Barrier", 4), barrier);
+        List<BlockPos> o = new ArrayList<>();
+        read(tag.getTagList("Out", 4), o);
+        out.clear();
+        out.addAll(o);
         king = tag.hasKey("King") ? BlockPos.fromLong(tag.getLong("King")) : null;
         rift = tag.hasKey("Rift") ? BlockPos.fromLong(tag.getLong("Rift")) : null;
         kingSpawned = tag.getBoolean("KingSpawned");
@@ -86,6 +92,7 @@ public class CapitalData extends WorldSavedData {
         tag.setInteger("Z", z);
         tag.setTag("Beacons", list(beacons));
         tag.setTag("Barrier", list(barrier));
+        tag.setTag("Out", list(new ArrayList<>(out)));
         if (king != null) {
             tag.setLong("King", king.toLong());
         }
