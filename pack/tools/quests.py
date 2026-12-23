@@ -1,6 +1,10 @@
 """Генератор DefaultQuests.json (Better Questing 3.5) для «Осколка Хаоса»."""
 import json, sys
 
+# УСТАРЕЛ: книгу давно правят прямо в DefaultQuests.json, запуск откатил бы правки. Связи и раскладка: quest_links.py.
+if __name__ == "__main__" and "--force" not in sys.argv:
+    raise SystemExit("quests.py устарел, источник правды DefaultQuests.json (см. quest_links.py)")
+
 PACK_NAME = "Осколок Хаоса"
 
 # ---------------------------------------------------------------- helpers
