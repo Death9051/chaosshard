@@ -130,7 +130,9 @@ public final class BlueprintPlacer {
                 solid.add(e);
             }
         }
-        solid.sort(java.util.Comparator.comparingInt(e -> Blueprint.ky(e.getKey())));
+        // то, что держится за соседа (факелы, лестницы, знамёна), после всех стен, иначе осыплется
+        solid.sort(java.util.Comparator.<Map.Entry<Long, String>>comparingInt(e -> hangs(e.getValue()) ? 1 : 0)
+                .thenComparingInt(e -> Blueprint.ky(e.getKey())));
         for (Map.Entry<Long, String> e : solid) {
             long k = e.getKey();
             BlockPos p = at(origin, Blueprint.kx(k), Blueprint.ky(k), Blueprint.kz(k), rot);
@@ -164,6 +166,11 @@ public final class BlueprintPlacer {
                 ((TileEntityLockableLoot) te).setLootTable(new ResourceLocation(ru.death.chaosshard.Tags.MOD_ID, "structures/" + c.kind), rand.nextLong());
             }
         }
+    }
+
+    private static boolean hangs(String id) {
+        return id.startsWith("minecraft:torch") || id.startsWith("minecraft:ladder") || id.contains("banner")
+                || id.contains("trapdoor") || id.contains("vine");
     }
 
     private BlueprintPlacer() {

@@ -297,8 +297,9 @@ public class Blueprint {
 
     /** Дверь в два блока; dir — куда смотрит. */
     public void door(int x, int y, int z, int dir, String wood) {
-        set(x, y, z, "minecraft:" + wood + "_door[facing=" + face(dir) + ",half=lower,hinge=left]");
-        set(x, y + 1, z, "minecraft:" + wood + "_door[facing=" + face(dir) + ",half=upper,hinge=left]");
+        String id = wood.equals("oak") ? "wooden_door" : wood + "_door";   // дубовая дверь в 1.12 зовётся просто wooden_door
+        set(x, y, z, "minecraft:" + id + "[facing=" + face(dir) + ",half=lower,hinge=left]");
+        set(x, y + 1, z, "minecraft:" + id + "[facing=" + face(dir) + ",half=upper,hinge=left]");
     }
 
     /** Кровать: изножье в (x, z), изголовье в сторону dir. */
