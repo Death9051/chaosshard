@@ -1,0 +1,116 @@
+=== Осколок Хаоса — клиентский прогон ===
+  [OK]   главное меню открылось
+  [OK]   модели предметов: 123
+  [OK]   названия предметов
+  [OK]   модели блоков: 449 состояний
+  [OK]   строки с % форматируются (ru_ru)
+  [OK]   отрисовщики существ
+  [OK]   названия существ
+  снимок: ct_01_menu.png
+  [OK]   мир загружен
+  [OK]   блоки мода поставлены: 49
+  существа на снимке: [servant_hare, servant_tiger, servant_cat, servant_husk, servant_bone, servant_executioner, servant_reaper, servant_lumberjack, servant_miner, order_knight, hero, garrot, king, archon, merchant, spark_sheep]
+  снимок: ct_02_blocks.png
+  снимок: ct_03_entities.png
+  снимок: ct_04_grimoire_spells.png
+  снимок: ct_05_grimoire_rituals.png
+  снимок: ct_06_grimoire_ritual_page.png
+  снимок: ct_07_grimoire_servant_page.png
+  снимок: ct_08_spell_wheel.png
+  [OK]   окно Сердца открылось: GuiHeart
+  снимок: ct_09_heart.png
+  [OK]   окно Якоря открылось: GuiAnchor
+  снимок: ct_10_anchor_tab0.png
+  снимок: ct_11_anchor_tab1.png
+  снимок: ct_12_anchor_tab2.png
+  снимок: ct_13_anchor_tab3.png
+  [OK]   сила полок у Стола Хаоса: 15.0
+  [OK]   окно Стола Хаоса открылось: GuiChaosEnchanter
+  [OK]   клиент знает изученную Остроту: [minecraft:sharpness, minecraft:smite, minecraft:unbreaking]
+  [OK]   описания зачарований: 34 из 34
+  описание Остроты: Больше урона любым существам.
+  снимок: ct_15_enchanter.png
+  снимок: ct_16_enchanter_research.png
+  снимок: ct_17_pull_beetle.png
+  снимок: ct_18_retinue.png
+  снимок: ct_19_lair.png
+  снимок: ct_20_creative.png
+  снимок: ct_21_creative_end.png
+  снимок: ct_30_trophies.png
+  снимок: ct_31_trophies_turned.png
+  [OK]   Светоч гаснет, а не исчезает сразу: kael
+  снимок: ct_32_hero_kneel.png
+  снимок: ct_33_hero_light.png
+  снимок: ct_34_hero_dissolve.png
+  рядом лежит: chaosshard:kael_blade 25 131 -38
+  рядом лежит: chaosshard:hero_echo 24 131 -39
+  [OK]   Светоч растаял
+  [OK]   клинок Каэля выпал, когда он растаял
+  [OK]   Светоч гаснет, а не исчезает сразу: irena
+  снимок: ct_35_hero_irena.png
+  [OK]   Светоч гаснет, а не исчезает сразу: velmor
+  снимок: ct_36_hero_velmor.png
+  [OK]   Светоч гаснет, а не исчезает сразу: lian
+  снимок: ct_37_hero_lian.png
+  [OK]   Светоч гаснет, а не исчезает сразу: elis
+  снимок: ct_38_hero_elis.png
+  [OK]   могила видна клиенту
+  снимок: ct_40_grave.png
+  снимок: ct_42_beasts.png
+  снимок: ct_43_beasts_top.png
+  [OK]   Хаск виден клиенту
+  снимок: ct_44_husk.png
+  снимок: ct_45_husk_attack.png
+  [OK]   торговец виден клиенту
+  снимок: ct_46_merchant.png
+  снимок: ct_47_merchant_back.png
+  [OK]   окно торговца открыто: GuiMerchant
+  снимок: ct_48_merchant_gui.png
+  [OK]   окно Алтаря открыто: GuiBreachAltar
+  снимок: ct_49_altar_gui.png
+  снимок: ct_50_altar_world.png
+  [OK]   Корень тянет отвод к генератору и только к нему: chaosshard:core_root[down=false,east=true,north=false,south=false,up=false,west=false]
+  [OK]   Отросток тянет отвод вниз к генератору: chaosshard:core_sprout[down=true,east=false,north=false,south=false,up=false,west=false]
+  [OK]   у одинокого Корня отводов нет (в модели он врастает в пол)
+  [OK]   Коконы состыкованы: chaosshard:core_cocoon[east=true,fill=0,north=false,south=false,up=false,west=false] / chaosshard:core_cocoon[east=false,fill=0,north=false,south=false,up=true,west=true]
+  [OK]   рамка Корня: узел и отвод к генератору box[0.28125, 0.1875, 0.1875 -> 1.0, 0.8125, 0.8125]
+  снимок: ct_51_core_net.png
+  снимок: ct_51b_core_links.png
+  снимок: ct_51c_cocoon_dock.png
+  [OK]   окно жука открыто: GuiCarrierBeetle
+  снимок: ct_52_beetle_gui.png
+  снимок: ct_53_zhilodrev.png
+  снимок: ct_54_iskrorun.png
+  снимок: ct_55_grimoire_clearing.png
+  снимок: ct_56_flesh_net.png
+  снимок: ct_57_flesh_tree.png
+  [OK]   веха «Костяной страж» до приписки скрыта от клиента (так BQ и рисовал «?»)
+  [OK]   приписано достижений для окна квестов: 4
+  [OK]   chaosshard:m/servant_bone → значок minecraft:skull, «Костяной страж», «Призвать Костяного стража»
+  [OK]   chaosshard:m/star_pump → значок chaosshard:star_pump, «Звёздный насос», «Набрать первое ведро из Звёздного насоса»
+  [OK]   chaosshard:m/challenge_endless → значок chaosshard:challenge_sphere, «Десятая волна», «Отбить 10 волн в бесконечном Вызове»
+  [OK]   minecraft:end/elytra → значок minecraft:elytra, «Где твои крылья?», «Найдите элитры»
+  [OK]   корень приписанных без значка: вкладки в окне достижений не будет
+  [OK]   повторный вызов ничего не дублирует
+  снимок: ct_58_advancements.png
+  окно квеста 170: GuiQuest
+  снимок: ct_59_bq_quest_170.png
+  окно квеста 160: GuiQuest
+  снимок: ct_59_bq_quest_160.png
+  окно квеста 103: GuiQuest
+  снимок: ct_59_bq_quest_103.png
+  глава квестов 0: GuiQuestLines
+  снимок: ct_60_bq_line_0.png
+  глава квестов 3: GuiQuestLines
+  снимок: ct_60_bq_line_3.png
+  [OK]   окно BQ само дописало вехи из своих задач (m/servant_upgrade3: Предел Нити)
+  столица построена за 7925 мс
+  снимок: ct_70_capital_0.png
+  снимок: ct_70_capital_1.png
+  снимок: ct_70_capital_2.png
+  снимок: ct_70_capital_3.png
+  снимок: ct_70_capital_4.png
+  снимок: ct_70_capital_5.png
+  снимок: ct_70_capital_6.png
+
+Итого: пройдено 42, провалено 0
