@@ -973,10 +973,11 @@ public class ClientTest {
                 }
                 mc.displayGuiScreen(null);
                 mc.gameSettings.renderDistanceChunks = 12;
+                mc.gameSettings.clouds = 0;
                 onServer((s2, w2, p2) -> {
                     // столица целиком: город, улица, площадь, замок внутри
                     w2.setWorldTime(6000);
-                    BlockPos at = ru.death.chaosshard.structure.OrderStructures.ground(w2, altarAt.getX() + 220, altarAt.getZ());
+                    BlockPos at = new BlockPos(altarAt.getX() + 220, 70, altarAt.getZ());   // не на дне пустоты: под городом подземелье
                     long t0 = System.nanoTime();
                     ru.death.chaosshard.structure.OrderStructures.placeNow(w2, "capital", at, 0, 7L);
                     long ms = (System.nanoTime() - t0) / 1000000;
@@ -1007,7 +1008,7 @@ public class ClientTest {
             case 111:
             case 113: {
                 // x, y, z от центра, поворот, наклон
-                float[][] v = {{0.5F, 3, -55, 0, -3}, {-9, 9, -38, -25, 18}, {0.5F, 6, -4, 0, -12}, {0.5F, 5.2F, 26, 0, -4}, {45.5F, 2.5F, 10, 0, -4}, {-12, 11.2F, 31, 160, 8}};
+                float[][] v = {{0.5F, 3, -55, 0, -3}, {0.5F, 7, -36, -30, 14}, {0.5F, 6, -4, 0, -12}, {0.5F, 5.2F, 26, 0, -4}, {45.5F, 2.5F, 10, 0, -4}, {-12, 11.2F, 31, 160, 8}};
                 float[] q = v[(step - 103) / 2];
                 onServer((s2, w2, p2) -> p2.connection.setPlayerLocation(capAt.getX() + q[0], capAt.getY() + q[1], capAt.getZ() + q[2], q[3], q[4]));
                 wait = 160;

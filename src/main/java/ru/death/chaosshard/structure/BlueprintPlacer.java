@@ -107,7 +107,9 @@ public final class BlueprintPlacer {
         }
         for (long k : columns) {
             int x = Blueprint.kx(k), z = Blueprint.kz(k);
-            for (int y = 0; y <= Math.max(bb[4] + 2, b.clearTo); y++) {
+            BlockPos column = at(origin, x, 0, z, rot);
+            int sky = world.getHeight(column).getY() - origin.getY() + 1;   // выше пусто, смотреть незачем
+            for (int y = 0; y <= Math.min(sky, Math.max(bb[4] + 2, b.clearTo)); y++) {
                 BlockPos p = at(origin, x, y, z, rot);
                 IBlockState s = world.getBlockState(p);
                 if (!s.getBlock().isAir(s, world, p) && !b.blocks.containsKey(Blueprint.key(x, y, z))) {

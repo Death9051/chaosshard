@@ -349,7 +349,7 @@ public final class Capital {
         b.stamp(CapitalHouses.barracks(), -45, 0, 17, 0);
         for (int x = -51; x <= -38; x++) {
             for (int z = 29; z <= 51; z++) {
-                b.set(x, 0, z, "minecraft:sand");
+                b.set(x, 0, z, "minecraft:dirt[variant=coarse_dirt]");
                 boolean edge = x == -51 || x == -38 || z == 29 || z == 51;
                 if (edge) {
                     b.set(x, 1, z, x == -44 || x == -45 ? "minecraft:spruce_fence_gate[facing=south]" : "minecraft:spruce_fence");
