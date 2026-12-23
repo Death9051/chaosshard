@@ -150,26 +150,32 @@ public final class BodyCompat {
         }
     }
 
-    /** Есть ли импланты Хаоса в наборе, из которого Cyberware ставит импланты кибер-зомби. */
-    public static boolean inZombiePool() {
+    /**
+     * Набор, из которого Cyberware ставит импланты кибер-зомби: {всего записей, из них имплантов Хаоса},
+     * или null, если набор не прочитан.
+     */
+    public static int[] zombiePool() {
         try {
             java.lang.reflect.Field pool = Class.forName("flaxbeard.cyberware.common.CyberwareContent").getDeclaredField("zombieItems");
             pool.setAccessible(true);
+            int all = 0, ours = 0;
             for (Object zi : (java.util.Collection<?>) pool.get(null)) {
+                all++;
                 for (java.lang.reflect.Field f : zi.getClass().getDeclaredFields()) {
                     if (f.getType() == ItemStack.class) {
                         f.setAccessible(true);
                         Object st = f.get(zi);
                         if (st instanceof ItemStack && ((ItemStack) st).getItem() == IMPLANT) {
-                            return true;
+                            ours++;
                         }
                     }
                 }
             }
+            return new int[]{all, ours};
         } catch (ReflectiveOperationException | RuntimeException e) {
             ru.death.chaosshard.ChaosShard.LOG.warn("Набор имплантов кибер-зомби не прочитан: {}", e.toString());
+            return null;
         }
-        return false;
     }
 
     /** Убирает импланты Хаоса из добычи моба. Возвращает, сколько убрано. */

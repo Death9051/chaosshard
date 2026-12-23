@@ -2293,7 +2293,9 @@ public final class AutoTest {
             check(ru.death.chaosshard.compat.body.CyberLoot.victory(r, 1, 1.0).stream().noneMatch(ru.death.chaosshard.compat.body.CyberLoot::isImplant),
                     "на 1-й ступени имплантов за победу нет");
             // импланты Хаоса кибер-зомби не получают и с мобов не падают
-            check(!ru.death.chaosshard.compat.body.BodyCompat.inZombiePool(), "импланты Хаоса не в наборе имплантов кибер-зомби");
+            int[] pool = ru.death.chaosshard.compat.body.BodyCompat.zombiePool();
+            check(pool != null && pool[0] > 20 && pool[1] == 0, "импланты Хаоса не в наборе имплантов кибер-зомби: "
+                    + (pool == null ? "набор не прочитан" : "в наборе " + pool[0] + ", из них Хаоса " + pool[1]));
             List<net.minecraft.entity.item.EntityItem> mine = new ArrayList<>();
             mine.add(new net.minecraft.entity.item.EntityItem(ow, 0, 100, 0, new net.minecraft.item.ItemStack(ru.death.chaosshard.compat.body.BodyCompat.IMPLANT, 1,
                     ru.death.chaosshard.compat.body.ItemChaosImplant.CLAWS)));
