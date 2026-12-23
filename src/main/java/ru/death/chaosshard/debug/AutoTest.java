@@ -2301,8 +2301,16 @@ public final class AutoTest {
                     ru.death.chaosshard.compat.body.ItemChaosImplant.CLAWS)));
             mine.add(new net.minecraft.entity.item.EntityItem(ow, 0, 100, 0, new net.minecraft.item.ItemStack(net.minecraft.item.Item.getByNameOrId("cyberware:component"), 2, 3)));
             MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(m, DamageSource.causePlayerDamage(me), mine, 0, true));
-            check(mine.size() == 1 && "cyberware:component".equals(String.valueOf(mine.get(0).getItem().getItem().getRegistryName())),
-                    "с кибер-зомби имплант Хаоса не падает, детали падают: осталось " + mine.size());
+            // другие обработчики могут добавить свою добычу (Эссенция Хаоса и т. п.), поэтому смотрим только на эти два предмета
+            boolean implLeft = false, compLeft = false;
+            StringBuilder left = new StringBuilder();
+            for (net.minecraft.entity.item.EntityItem ei : mine) {
+                net.minecraft.item.ItemStack st = ei.getItem();
+                implLeft |= st.getItem() == ru.death.chaosshard.compat.body.BodyCompat.IMPLANT;
+                compLeft |= "cyberware:component".equals(String.valueOf(st.getItem().getRegistryName()));
+                left.append(' ').append(st.getItem().getRegistryName());
+            }
+            check(!implLeft && compLeft, "с кибер-зомби имплант Хаоса не падает, детали падают; осталось:" + left);
             // с рядовых — только часть имплантов, Сборщик — хотя бы один
             List<net.minecraft.entity.item.EntityItem> drops = new ArrayList<>();
             for (int i = 0; i < 200; i++) {
