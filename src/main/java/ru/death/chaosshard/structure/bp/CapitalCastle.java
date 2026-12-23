@@ -235,7 +235,7 @@ final class CapitalCastle {
         int dir = sx > 0 ? 3 : 1;
         for (int y : new int[]{F + 1, F2 + 1, ROOF + 1}) {
             b.door(sx * W, y, cz, dir, "dark_oak");
-            b.torch(cx, y + 2, cz - rad + 1, 0);
+            b.torch(cx + sx * 2, y + 2, cz + (cz < 30 ? 3 : -3), cz < 30 ? 2 : 0);
             b.mark(cx, y, cz, "room");
         }
         b.set(cx + sx * 3, F + 1, cz + (cz < 30 ? 3 : -3), SHELF);
@@ -480,7 +480,7 @@ final class CapitalCastle {
                 b.torch(sx * 11, y + 3, z == 20 ? 22 : z, sx > 0 ? 3 : 1);
             }
             b.torch(sx * 11, y + 3, 37, sx > 0 ? 3 : 1);
-            b.torch(sx * 6, y + 3, Z0 + 1, 0);
+            b.torch(sx * 8, y + 3, Z0 + 1, 0);
         }
         // покои Короля
         b.bed(-17, y, 26, 1);

@@ -189,6 +189,10 @@ public class OrderStructures implements IWorldGenerator {
         }
         // шпили стоят в воде: основание — на поверхности воды
         e.y = pillar ? Math.max(median, world.getSeaLevel() + 1) : median;
+        if (city) {
+            data.markDirty();
+            return true;   // высота выбрана, строит CapitalLife порциями
+        }
         place(world, data, e, b);
         return true;
     }
@@ -215,6 +219,12 @@ public class OrderStructures implements IWorldGenerator {
         Random rand = new Random(e.seed ^ 0x5DEECE66DL);
         BlockPos o = e.origin();
         BlueprintPlacer.place(world, b, o, e.rot, rand);
+        finish(world, data, e, b);
+    }
+
+    /** Блоки стоят: маяки, стража, жители, запись о постройке. */
+    public static void finish(WorldServer world, OrderStructureData data, OrderStructureData.Entry e, Blueprint b) {
+        BlockPos o = e.origin();
         e.beams.clear();
         for (Blueprint.Mark m : b.marks) {
             BlockPos p = BlueprintPlacer.at(o, m.x, m.y, m.z, e.rot);

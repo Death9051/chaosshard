@@ -94,22 +94,92 @@ public final class BlueprintPlacer {
     }
 
     /**
-     * Поставить чертёж. origin — центр на уровне земли (первый воздушный слой).
+     * Поставить чертёж целиком. origin — центр на уровне земли (первый воздушный слой).
      * Сначала расчищает объём (деревья, трава), потом блоки, опоры до грунта, сундуки.
      */
     public static void place(World world, Blueprint b, BlockPos origin, int rot, Random rand) {
-        Rotation rotation = rotation(rot);
-        int[] bb = b.bounds();
-        // расчистка: всё, что выше земли в пятне постройки, — долой (листва, брёвна, трава)
-        java.util.Set<Long> columns = new java.util.HashSet<>();
-        for (long k : b.blocks.keySet()) {
-            columns.add(Blueprint.key(Blueprint.kx(k), 0, Blueprint.kz(k)));
+        Job j = new Job(world, b, origin, rot, rand);
+        while (!j.run(Long.MAX_VALUE)) {
+            // за один вызов до конца
         }
-        for (long k : columns) {
+    }
+
+    /** Постройка, которую можно вести порциями: столица за один тик подвесила бы игру. */
+    public static final class Job {
+        final World world;
+        final Blueprint b;
+        final BlockPos origin;
+        final int rot, top;
+        final Random rand;
+        final Rotation rotation;
+        final java.util.List<Long> columns, air = new java.util.ArrayList<>();
+        final java.util.List<Map.Entry<Long, String>> solid = new java.util.ArrayList<>(), footings;
+        int stage, i;
+
+        public Job(World world, Blueprint b, BlockPos origin, int rot, Random rand) {
+            this.world = world;
+            this.b = b;
+            this.origin = origin;
+            this.rot = rot;
+            this.rand = rand;
+            rotation = rotation(rot);
+            top = Math.max(b.bounds()[4] + 2, b.clearTo);
+            java.util.Set<Long> cols = new java.util.LinkedHashSet<>();
+            for (Map.Entry<Long, String> e : b.blocks.entrySet()) {
+                long k = e.getKey();
+                cols.add(Blueprint.key(Blueprint.kx(k), 0, Blueprint.kz(k)));
+                if (Blueprint.AIR.equals(e.getValue())) {
+                    air.add(k);
+                } else {
+                    solid.add(e);
+                }
+            }
+            columns = new java.util.ArrayList<>(cols);
+            // снизу вверх (цветы уже на готовую опору); то, что держится за соседа (факелы, лестницы, знамёна), после всех стен
+            solid.sort(java.util.Comparator.<Map.Entry<Long, String>>comparingInt(e -> hangs(e.getValue()) ? 1 : 0)
+                    .thenComparingInt(e -> Blueprint.ky(e.getKey())));
+            footings = new java.util.ArrayList<>(b.footings.entrySet());
+        }
+
+        /** Работать не дольше nanos; true, когда всё готово. */
+        public boolean run(long nanos) {
+            long start = System.nanoTime();
+            int n = 0;
+            while (stage < 5) {
+                int size = stage == 0 ? columns.size() : stage == 1 ? air.size() : stage == 2 ? solid.size() : stage == 3 ? footings.size() : b.chests.size();
+                if (i >= size) {
+                    stage++;
+                    i = 0;
+                    continue;
+                }
+                step(i++);
+                if ((++n & 15) == 0 && System.nanoTime() - start > nanos) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private BlockPos pos(long k) {
+            return at(origin, Blueprint.kx(k), Blueprint.ky(k), Blueprint.kz(k), rot);
+        }
+
+        private void step(int n) {
+            switch (stage) {
+                case 0: clear(columns.get(n)); break;
+                // сначала воздух, чтобы тропа не легла под грунт и не стала землёй
+                case 1: world.setBlockState(pos(air.get(n)), Blocks.AIR.getDefaultState(), 2); break;
+                case 2: put(solid.get(n)); break;
+                case 3: foot(footings.get(n)); break;
+                default: chest(b.chests.get(n));
+            }
+        }
+
+        /** Расчистка: всё, что выше земли в пятне постройки, долой (листва, брёвна, трава; под городом и холмы). */
+        private void clear(long k) {
             int x = Blueprint.kx(k), z = Blueprint.kz(k);
-            BlockPos column = at(origin, x, 0, z, rot);
-            int sky = world.getHeight(column).getY() - origin.getY() + 1;   // выше пусто, смотреть незачем
-            for (int y = 0; y <= Math.min(sky, Math.max(bb[4] + 2, b.clearTo)); y++) {
+            int sky = world.getHeight(at(origin, x, 0, z, rot)).getY() - origin.getY() + 1;   // выше пусто, смотреть незачем
+            for (int y = Math.min(sky, top); y >= 0; y--) {
                 BlockPos p = at(origin, x, y, z, rot);
                 IBlockState s = world.getBlockState(p);
                 if (!s.getBlock().isAir(s, world, p) && !b.blocks.containsKey(Blueprint.key(x, y, z))) {
@@ -121,23 +191,9 @@ public final class BlueprintPlacer {
                 }
             }
         }
-        // два прохода: сначала воздух (чтобы тропа не легла под грунт и не стала землёй),
-        // потом блоки снизу вверх (цветы и факелы — уже на готовую опору)
-        java.util.List<Map.Entry<Long, String>> solid = new java.util.ArrayList<>();
-        for (Map.Entry<Long, String> e : b.blocks.entrySet()) {
-            if (Blueprint.AIR.equals(e.getValue())) {
-                long k = e.getKey();
-                world.setBlockState(at(origin, Blueprint.kx(k), Blueprint.ky(k), Blueprint.kz(k), rot), Blocks.AIR.getDefaultState(), 2);
-            } else {
-                solid.add(e);
-            }
-        }
-        // то, что держится за соседа (факелы, лестницы, знамёна), после всех стен, иначе осыплется
-        solid.sort(java.util.Comparator.<Map.Entry<Long, String>>comparingInt(e -> hangs(e.getValue()) ? 1 : 0)
-                .thenComparingInt(e -> Blueprint.ky(e.getKey())));
-        for (Map.Entry<Long, String> e : solid) {
-            long k = e.getKey();
-            BlockPos p = at(origin, Blueprint.kx(k), Blueprint.ky(k), Blueprint.kz(k), rot);
+
+        private void put(Map.Entry<Long, String> e) {
+            BlockPos p = pos(e.getKey());
             IBlockState st = parse(e.getValue()).withRotation(rotation);
             world.setBlockState(p, st, 2);
             if (b.banner != null && st.getBlock() instanceof net.minecraft.block.BlockBanner) {
@@ -148,12 +204,12 @@ public final class BlueprintPlacer {
                 }
             }
         }
-        // опоры: от нижнего слоя вниз до твёрдого грунта (не глубже 24)
-        for (Map.Entry<Long, String> e : b.footings.entrySet()) {
-            long k = e.getKey();
+
+        /** Опора: от нижнего слоя вниз до твёрдого грунта (не глубже 24). */
+        private void foot(Map.Entry<Long, String> e) {
             IBlockState st = parse(e.getValue());
-            BlockPos p = at(origin, Blueprint.kx(k), Blueprint.ky(k) - 1, Blueprint.kz(k), rot);
-            for (int i = 0; i < 24 && p.getY() > 1; i++, p = p.down()) {
+            BlockPos p = pos(e.getKey()).down();
+            for (int d = 0; d < 24 && p.getY() > 1; d++, p = p.down()) {
                 IBlockState s = world.getBlockState(p);
                 if (s.isOpaqueCube() && s.getMaterial() != Material.LEAVES && s.getMaterial() != Material.WOOD) {
                     break;
@@ -161,9 +217,9 @@ public final class BlueprintPlacer {
                 world.setBlockState(p, st, 2);
             }
         }
-        for (Blueprint.Mark c : b.chests) {
-            BlockPos p = at(origin, c.x, c.y, c.z, rot);
-            TileEntity te = world.getTileEntity(p);
+
+        private void chest(Blueprint.Mark c) {
+            TileEntity te = world.getTileEntity(at(origin, c.x, c.y, c.z, rot));
             if (te instanceof TileEntityLockableLoot) {
                 ((TileEntityLockableLoot) te).setLootTable(new ResourceLocation(ru.death.chaosshard.Tags.MOD_ID, "structures/" + c.kind), rand.nextLong());
             }

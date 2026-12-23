@@ -977,7 +977,7 @@ public class ClientTest {
                 onServer((s2, w2, p2) -> {
                     // столица целиком: город, улица, площадь, замок внутри
                     w2.setWorldTime(6000);
-                    BlockPos at = new BlockPos(altarAt.getX() + 220, 70, altarAt.getZ());   // не на дне пустоты: под городом подземелье
+                    BlockPos at = new BlockPos(altarAt.getX() + 220, 12, altarAt.getZ());   // не на дне пустоты: под городом подземелье
                     long t0 = System.nanoTime();
                     ru.death.chaosshard.structure.OrderStructures.placeNow(w2, "capital", at, 0, 7L);
                     long ms = (System.nanoTime() - t0) / 1000000;

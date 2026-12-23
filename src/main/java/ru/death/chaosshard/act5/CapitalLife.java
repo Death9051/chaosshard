@@ -54,13 +54,8 @@ public final class CapitalLife {
     // ------------------------------------------------------------------ подготовка места
 
     /** Загрузить чанки площади понемногу; когда готовы все, поставить город. */
-    static void prepare(WorldServer ws, CapitalData d) {
-        boolean close = false;
-        for (EntityPlayer p : ws.playerEntities) {
-            double dx = p.posX - d.x, dz = p.posZ - d.z;
-            close |= dx * dx + dz * dz < PREPARE * PREPARE;
-        }
-        if (!close) {
+    static void prepare(WorldServer ws, CapitalData d, boolean close) {
+        if (!close && job == null) {
             warmed = 0;
             return;
         }
@@ -71,20 +66,71 @@ public final class CapitalLife {
             warmed++;
             return;
         }
-        warmed = 0;
         for (int i = 0; i < nx * nz; i++) {
             ws.getChunk(x0 + i % nx, z0 + i / nx);
         }
         if (!OrderStructures.populated(ws, d.x - r, d.z - r, d.x + r, d.z + r)) {
+            warmed = 0;
             return;
         }
         OrderStructureData sd = OrderStructureData.get(ws);
         OrderStructureData.Entry e = sd.byId(d.entry);
-        if (e != null && e.state == OrderStructureData.PLANNED) {
-            long t = System.nanoTime();
-            OrderStructures.tryPlace(ws, sd, e, Structures.build(e.name, new Random(e.seed)));
-            ChaosShard.LOG.info("Столица построена за {} мс", (System.nanoTime() - t) / 1000000);
+        if (e == null || e.state != OrderStructureData.PLANNED) {
+            return;
         }
+        if (plan == null || job == null || jobWorld != ws || jobEntry != e.id) {
+            plan = Structures.build(e.name, new Random(e.seed));
+            if (e.y == 0) {
+                // высота выбирается один раз: если выйти посреди стройки, она продолжится на том же месте
+                OrderStructures.tryPlace(ws, sd, e, plan);
+            }
+            job = new BlueprintPlacer.Job(ws, plan, e.origin(), e.rot, new Random(e.seed ^ 0x5DEECE66DL));
+            jobWorld = ws;
+            jobEntry = e.id;
+            ChaosShard.LOG.info("Столица строится у {} {} {}", e.x, e.y, e.z);
+        }
+        if (job.run(SLICE)) {
+            OrderStructures.finish(ws, sd, e, plan);
+            forget();
+        }
+    }
+
+    /** Сколько наносекунд за раз тратить на стройку (раз в два тика). */
+    static final long SLICE = 30_000_000L;
+    private static BlueprintPlacer.Job job;
+    private static Blueprint plan;
+    private static World jobWorld;
+    private static long jobEntry;
+
+    private static void forget() {
+        job = null;
+        plan = null;
+        jobWorld = null;
+        warmed = 0;
+    }
+
+    @SubscribeEvent
+    public static void onUnload(net.minecraftforge.event.world.WorldEvent.Unload event) {
+        if (event.getWorld() == jobWorld) {
+            forget();
+        }
+    }
+
+    /** Весь путь, как в игре рядом с местом города, но без ожидания тиков (для автотеста): {порций, самая долгая в мс}. */
+    public static int[] buildNow(WorldServer ws) {
+        CapitalData d = CapitalData.get(ws);
+        long worst = 0;
+        int n = 0;
+        while (d.state == CapitalData.PLANNED && n < 20000) {
+            boolean building = job != null;
+            long t = System.nanoTime();
+            prepare(ws, d, true);
+            if (building) {
+                worst = Math.max(worst, System.nanoTime() - t);
+            }
+            n++;
+        }
+        return new int[]{n, (int) (worst / 1000000)};
     }
 
     // ------------------------------------------------------------------ дорога и жители
@@ -188,7 +234,12 @@ public final class CapitalLife {
         }
         CapitalData d = CapitalData.get(ws);
         if (d.state == CapitalData.PLANNED) {
-            prepare(ws, d);
+            boolean close = false;
+            for (EntityPlayer p : ws.playerEntities) {
+                double dx = p.posX - d.x, dz = p.posZ - d.z;
+                close |= dx * dx + dz * dz < PREPARE * PREPARE;
+            }
+            prepare(ws, d, close);
         } else if (d.state >= CapitalData.STANDING && t % 20 == 4 && ws.isBlockLoaded(d.center())) {
             if (fighting(ws, new AxisAlignedBB(d.center()).grow(Capital.H + 6, 48, Capital.H + 6))) {
                 if (t > alarmUntil) {

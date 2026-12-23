@@ -4855,7 +4855,25 @@ public final class AutoTest {
             capPos = ru.death.chaosshard.structure.OrderStructures.ground(ow, base.getX() + 260, base.getZ());
             ru.death.chaosshard.structure.BlueprintPlacer.FAILED.clear();
             long t0 = System.nanoTime();
-            ru.death.chaosshard.structure.OrderStructureData.Entry e = ru.death.chaosshard.structure.OrderStructures.placeNow(ow, "capital", capPos, 0, 7L);
+            ru.death.chaosshard.structure.OrderStructureData.Entry e = ru.death.chaosshard.structure.OrderStructures.plan(
+                    ru.death.chaosshard.structure.OrderStructureData.get(ow), "capital", capPos.getX(), capPos.getZ(), 0, 7L);
+            ru.death.chaosshard.act5.CapitalData plan = ru.death.chaosshard.act5.CapitalData.get(ow);
+            plan.state = ru.death.chaosshard.act5.CapitalData.PLANNED;
+            plan.entry = e.id;
+            plan.x = capPos.getX();
+            plan.z = capPos.getZ();
+            int[] parts = ru.death.chaosshard.act5.CapitalLife.buildNow(ow);
+            capPos = e.origin();
+            line("    порций " + parts[0] + ", самая долгая " + parts[1] + " мс");
+            check(plan.state == ru.death.chaosshard.act5.CapitalData.STANDING && capPos.getY() > 10, "столица готовит место и строится порциями у " + capPos);
+            // дорога: от ворот наружу можно выйти пешком, перепад не больше блока
+            int prev = capPos.getY() + 1, jumps = 0;
+            for (int i = 1; i <= 12; i++) {
+                int gy = ru.death.chaosshard.structure.OrderStructures.ground(ow, capPos.getX(), capPos.getZ() - ru.death.chaosshard.structure.bp.Capital.H - i).getY();
+                if (Math.abs(gy - prev) > 1) jumps++;
+                prev = gy;
+            }
+            check(jumps == 0, "дорога от ворот без обрывов");
             line("    столица построена за " + (System.nanoTime() - t0) / 1000000 + " мс");
             check(ru.death.chaosshard.structure.BlueprintPlacer.FAILED.isEmpty(), "все блоки столицы разобраны " + ru.death.chaosshard.structure.BlueprintPlacer.FAILED);
             for (long seed = 7; seed < 10; seed++) {
