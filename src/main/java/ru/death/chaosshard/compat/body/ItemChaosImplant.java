@@ -24,7 +24,8 @@ public class ItemChaosImplant extends ItemCyberware implements flaxbeard.cyberwa
                 ICyberware.EnumSlot.LUNGS, ICyberware.EnumSlot.BONE, ICyberware.EnumSlot.HAND, ICyberware.EnumSlot.LEG,
                 ICyberware.EnumSlot.LOWER_ORGANS, ICyberware.EnumSlot.SKIN, ICyberware.EnumSlot.ARM}, SUBS);
         setEssenceCost(6, 4, 5, 5, 6, 4, 4, 5, 4, 4, 7, 6, 6);
-        setWeights(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+        // без setWeights: веса кладут имплант в набор, из которого Cyberware ставит импланты кибер-зомби,
+        // а с убитого зомби они падают. Импланты Хаоса добываются только своими путями.
     }
 
     /** Ядро Хаоса заменяет сердце: без него (или человеческого сердца) Осколок не живёт. */

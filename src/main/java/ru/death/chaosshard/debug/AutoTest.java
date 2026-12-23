@@ -2292,6 +2292,15 @@ public final class AutoTest {
             check(comps == 12 && scav == 2, "победа на 5-й: 12 деталей и 2 импланта «с трупа»: " + comps + " / " + scav);
             check(ru.death.chaosshard.compat.body.CyberLoot.victory(r, 1, 1.0).stream().noneMatch(ru.death.chaosshard.compat.body.CyberLoot::isImplant),
                     "на 1-й ступени имплантов за победу нет");
+            // импланты Хаоса кибер-зомби не получают и с мобов не падают
+            check(!ru.death.chaosshard.compat.body.BodyCompat.inZombiePool(), "импланты Хаоса не в наборе имплантов кибер-зомби");
+            List<net.minecraft.entity.item.EntityItem> mine = new ArrayList<>();
+            mine.add(new net.minecraft.entity.item.EntityItem(ow, 0, 100, 0, new net.minecraft.item.ItemStack(ru.death.chaosshard.compat.body.BodyCompat.IMPLANT, 1,
+                    ru.death.chaosshard.compat.body.ItemChaosImplant.CLAWS)));
+            mine.add(new net.minecraft.entity.item.EntityItem(ow, 0, 100, 0, new net.minecraft.item.ItemStack(net.minecraft.item.Item.getByNameOrId("cyberware:component"), 2, 3)));
+            MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(m, DamageSource.causePlayerDamage(me), mine, 0, true));
+            check(mine.size() == 1 && "cyberware:component".equals(String.valueOf(mine.get(0).getItem().getItem().getRegistryName())),
+                    "с кибер-зомби имплант Хаоса не падает, детали падают: осталось " + mine.size());
             // с рядовых — только часть имплантов, Сборщик — хотя бы один
             List<net.minecraft.entity.item.EntityItem> drops = new ArrayList<>();
             for (int i = 0; i < 200; i++) {

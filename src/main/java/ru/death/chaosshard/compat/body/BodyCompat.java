@@ -150,7 +150,50 @@ public final class BodyCompat {
         }
     }
 
+    /** Есть ли импланты Хаоса в наборе, из которого Cyberware ставит импланты кибер-зомби. */
+    public static boolean inZombiePool() {
+        try {
+            java.lang.reflect.Field pool = Class.forName("flaxbeard.cyberware.common.CyberwareContent").getDeclaredField("zombieItems");
+            pool.setAccessible(true);
+            for (Object zi : (java.util.Collection<?>) pool.get(null)) {
+                for (java.lang.reflect.Field f : zi.getClass().getDeclaredFields()) {
+                    if (f.getType() == ItemStack.class) {
+                        f.setAccessible(true);
+                        Object st = f.get(zi);
+                        if (st instanceof ItemStack && ((ItemStack) st).getItem() == IMPLANT) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ru.death.chaosshard.ChaosShard.LOG.warn("Набор имплантов кибер-зомби не прочитан: {}", e.toString());
+        }
+        return false;
+    }
+
+    /** Убирает импланты Хаоса из добычи моба. Возвращает, сколько убрано. */
+    public static int stripImplants(java.util.List<net.minecraft.entity.item.EntityItem> drops) {
+        int n = 0;
+        for (java.util.Iterator<net.minecraft.entity.item.EntityItem> it = drops.iterator(); it.hasNext(); ) {
+            net.minecraft.entity.item.EntityItem ei = it.next();
+            if (IMPLANT != null && ei != null && ei.getItem().getItem() == IMPLANT) {
+                it.remove();
+                n++;
+            }
+        }
+        return n;
+    }
+
     public static final class Events {
+
+        /** С мобов импланты Хаоса не падают (кибер-зомби, получившие их до 1.0.52, тоже). Игроки не трогаются. */
+        @SubscribeEvent(priority = net.minecraftforge.fml.common.eventhandler.EventPriority.LOWEST)
+        public void onMobDrops(net.minecraftforge.event.entity.living.LivingDropsEvent event) {
+            if (!(event.getEntityLiving() instanceof EntityPlayer)) {
+                stripImplants(event.getDrops());
+            }
+        }
         /** Когти Скверны: удар рукой иссушает цель. */
         @SubscribeEvent
         public void onHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
