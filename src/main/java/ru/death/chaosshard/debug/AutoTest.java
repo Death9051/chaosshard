@@ -1034,6 +1034,7 @@ public final class AutoTest {
             m.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(me), 1000F);
             check(d.amount() == Math.min(d.capacity(), ru.death.chaosshard.anchor.BloodDrains.bloodOf(m)) && d.amount() > 0,
                     "кровь моба стекла в Кровосток: " + d.amount() + " мВ (" + m.getName() + ", здоровье " + m.getMaxHealth() + ")");
+            check(ru.death.chaosshard.quest.Milestones.has(me, ru.death.chaosshard.quest.Milestones.BLOOD_DRAINED), "веха: кровь стекла в Кровосток");
             net.minecraft.block.Block ped = net.minecraft.block.Block.getBlockFromName("evilcraft:sanguinary_pedestal");
             check(ped != null, "Сангвинарный пьедестал есть в сборке");
             if (ped == null) return;
@@ -1462,6 +1463,7 @@ public final class AutoTest {
             ru.death.chaosshard.merchant.Merchant.Offer first = offers.get(firstIdx);
             long before = md.balance(me.getUniqueID());
             check(ru.death.chaosshard.merchant.Merchant.buy(me, firstIdx), "куплено: " + first.stack.getDisplayName());
+            check(ru.death.chaosshard.quest.Milestones.has(me, ru.death.chaosshard.quest.Milestones.MERCHANT_DEAL), "веха: сделка с Торговцем");
             int got = 0;
             for (net.minecraft.item.ItemStack st : me.inventory.mainInventory) if (st.getItem() == first.stack.getItem()) got += st.getCount();
             check(got == first.stack.getCount() && md.balance(me.getUniqueID()) == before - first.price,
@@ -1903,6 +1905,7 @@ public final class AutoTest {
             me.setHeldItem(EnumHand.MAIN_HAND, ru.death.chaosshard.ritual.ItemRitualSphere.of(ru.death.chaosshard.ritual.Ritual.PULL, 0));
             me.getHeldItemMainhand().getItem().onItemUse(me, ow, pullChest, EnumHand.MAIN_HAND, EnumFacing.UP, 0.5F, 1F, 0.5F);
             check(ow.getBlockState(pullChest.up()).getBlock() == ModBlocks.PULL_BEETLE, "на сундуке сидит Клещ Тяги (блок)");
+            check(ru.death.chaosshard.quest.Milestones.has(me, ru.death.chaosshard.quest.Milestones.PULL_BEETLE), "веха: Клещ Тяги посажен");
             check(!ModBlocks.PULL_BEETLE.doesSideBlockChestOpening(ow.getBlockState(pullChest.up()), ow, pullChest.up(), EnumFacing.DOWN),
                     "клещ не мешает открыть сундук");
             net.minecraft.entity.item.EntityItem ei = new net.minecraft.entity.item.EntityItem(ow, pullChest.getX() + 14.5, pullChest.getY() + 0.5,

@@ -273,6 +273,7 @@ public final class Merchant {
             p.dropItem(give, false);
         }
         p.inventory.markDirty();
+        deal(p);
         return true;
     }
 
@@ -349,6 +350,13 @@ public final class Merchant {
         return new ArrayList<>(map.values());
     }
 
+    /** Первая сделка: веха для книги квестов. */
+    private static void deal(EntityPlayer p) {
+        if (p instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            ru.death.chaosshard.quest.Milestones.grant((net.minecraft.entity.player.EntityPlayerMP) p, ru.death.chaosshard.quest.Milestones.MERCHANT_DEAL);
+        }
+    }
+
     /** Продать всё одного вида (key) или всю добычу, кроме частей снаряжения (key == null). */
     public static long sell(EntityPlayer p, String key) {
         long sum = 0;
@@ -366,6 +374,7 @@ public final class Merchant {
         if (sum > 0) {
             MerchantData.get(p.world).add(p.getUniqueID(), sum);
             p.inventory.markDirty();
+            deal(p);
         }
         return sum;
     }

@@ -110,6 +110,10 @@ public class Milestones {
     public static final String DRAGON = "dragon_scales";
     public static final String SERVANT = "servant_first", SERVANT_BONE = "servant_bone", SERVANT_EXEC = "servant_exec", SERVANT_3 = "servant_three";
     public static final String VILLAGE_EVOLVED = "village_evolved";
+    public static final String MERCHANT_DEAL = "merchant_deal";
+    public static final String BLOOD_DRAINED = "blood_drained";
+    public static final String ENCHANT_LEARNED = "enchant_learned";
+    public static final String PULL_BEETLE = "pull_beetle";
 
     private static final String TAG_AGES = "chaosshard_ages";
     private static final String TAG_CAPTURED = "chaosshard_captured";
@@ -197,6 +201,11 @@ public class Milestones {
     private void check(EntityPlayerMP player) {
         World world = player.world;
         boolean inAntechamber = AntechamberDimension.is(world);
+
+        // Стол Хаоса: изучено хоть одно зачарование
+        if (!ru.death.chaosshard.enchant.EnchantKnowledge.known(player).isEmpty()) {
+            grant(player, ENCHANT_LEARNED);
+        }
 
         // Небо Преддверия: посмотреть вверх
         if (inAntechamber && player.rotationPitch < -55.0F) {

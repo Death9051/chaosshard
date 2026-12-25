@@ -152,6 +152,9 @@ public class ItemRitualSphere extends Item {
         ((WorldServer) world).spawnParticle(EnumParticleTypes.PORTAL, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, 40, 0.2, 0.2, 0.2, 0.4);
         world.playSound(null, at, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 0.8F, 1.6F);
         player.sendStatusMessage(Breach.grimoire("chaosshard.ritual.pull.beetle_placed", TilePullBeetle.RADIUS), true);
+        if (player instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            ru.death.chaosshard.quest.Milestones.grant((net.minecraft.entity.player.EntityPlayerMP) player, ru.death.chaosshard.quest.Milestones.PULL_BEETLE);
+        }
         if (!player.isCreative()) {
             stack.shrink(1);
         }

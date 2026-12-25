@@ -85,6 +85,12 @@ public final class BloodDrains {
         for (TileBloodDrain d : ds) {
             given += d.receive(each);
         }
+        if (given > 0 && a.getOwner() != null && a.getWorld().getMinecraftServer() != null) {
+            net.minecraft.entity.player.EntityPlayerMP p = a.getWorld().getMinecraftServer().getPlayerList().getPlayerByUUID(a.getOwner());
+            if (p != null) {
+                ru.death.chaosshard.quest.Milestones.grant(p, ru.death.chaosshard.quest.Milestones.BLOOD_DRAINED);
+            }
+        }
         return given;
     }
 }
