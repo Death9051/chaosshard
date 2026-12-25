@@ -138,6 +138,15 @@ public class Milestones {
         }
     }
 
+    /** Веха хозяину постройки, если он сейчас в игре. */
+    public static void grant(MinecraftServer server, java.util.UUID owner, String id) {
+        ASKED.add(id);
+        EntityPlayerMP p = server == null || owner == null ? null : server.getPlayerList().getPlayerByUUID(owner);
+        if (p != null) {
+            grant(p, id);
+        }
+    }
+
     public static boolean has(EntityPlayerMP player, String id) {
         MinecraftServer server = player.getServer();
         if (server == null) {
