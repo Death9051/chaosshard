@@ -118,7 +118,11 @@ public class Milestones {
     private static final String TAG_AGES = "chaosshard_ages";
     private static final String TAG_CAPTURED = "chaosshard_captured";
 
+    /** Какие вехи просили засчитать: для автотеста, подставному игроку Forge достижений не выдаёт. */
+    public static final java.util.Set<String> ASKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void grant(EntityPlayerMP player, String id) {
+        ASKED.add(id);
         MinecraftServer server = player.getServer();
         if (server == null || player.connection == null) {
             return;
